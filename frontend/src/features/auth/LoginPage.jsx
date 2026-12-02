@@ -15,7 +15,8 @@ const demos = import.meta.env.DEV ? {
 
 function LoginForm({ params }) {
   const navigate = useNavigate();
-  const from = useLocation().state?.from;
+  const returnState = useLocation().state;
+  const from = returnState?.from;
   const { login } = useAuth();
   const tab = params.get('tab');
   const initialRole = ['admin', 'center'].includes(tab) ? 'center' : ['platform', 'platform_admin'].includes(tab) ? 'platform_admin' : tab === 'mechanic' ? 'mechanic' : 'customer';
@@ -40,6 +41,7 @@ function LoginForm({ params }) {
       else if (user.Role === 'mechanic') navigate('/mechanic');
       else {
         if (from?.pathname === '/customer/book') { navigate(from.pathname + (from.search || ''), { replace: true }); return; }
+        if (returnState?.serviceArea) { navigate('/customer/location', { state: { serviceArea: returnState.serviceArea }, replace: true }); return; }
         const hasLocation = Boolean((user.City && user.Area) || (user.city && user.area));
         const plate = params.get('plate');
         const destination = !hasLocation ? '/customer/location' : plate ? '/customer/book' : '/customer/centers';

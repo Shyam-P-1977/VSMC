@@ -1,3 +1,4 @@
+import { downloadReceipt } from './downloadReceipt';
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { FileText, Download, Eye } from 'lucide-react';
@@ -41,8 +42,7 @@ export function CustomerReceiptsPage() {
 
   const handleDownloadDirectPdf = (r) => {
     const paymentId = r.payment_id || r.id;
-    const url = paymentApi.getReceiptPdfUrl(paymentId);
-    window.open(url, '_blank');
+    downloadReceipt(paymentId);
   };
 
   return (
@@ -57,7 +57,7 @@ export function CustomerReceiptsPage() {
           receipt={selectedReceipt}
         />
 
-        <div className="flex items-center justify-between">
+        {!loading && <div className="flex items-center justify-between">
           <div>
             <h3 className="text-xl font-display uppercase tracking-wide font-black text-content">
               Settled Invoices & Receipts ({receipts.length})
@@ -66,7 +66,7 @@ export function CustomerReceiptsPage() {
               Download tax compliant PDF receipts or view itemized breakdowns
             </p>
           </div>
-        </div>
+        </div>}
 
         {loading ? (
           <div className="space-y-4">

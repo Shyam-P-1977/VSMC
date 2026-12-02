@@ -28,7 +28,7 @@ export function ProblemAndServicesStep({
                 <button
                   key={chip.id}
                   type="button"
-                  onClick={() => handleToggleProblemChip(chip)}
+                  aria-pressed={isSelected} onClick={() => handleToggleProblemChip(chip)}
                   className={`px-3.5 py-2 rounded-panel text-xs font-semibold border flex items-center gap-2 transition ${
                     isSelected
                       ? 'bg-yellow-signal text-ink border-yellow-signal shadow-sm font-bold'
@@ -52,7 +52,7 @@ export function ProblemAndServicesStep({
             {centerServices.map((s) => {
               const isSelected = selectedServiceIds.includes(s.service_id);
               return (
-                <div
+                <button type="button" aria-pressed={isSelected}
                   key={s.service_id}
                   onClick={() => handleToggleService(s.service_id)}
                   className={`p-3.5 rounded-panel border cursor-pointer transition flex items-center justify-between ${
@@ -70,7 +70,7 @@ export function ProblemAndServicesStep({
                       ₹{s.price}
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

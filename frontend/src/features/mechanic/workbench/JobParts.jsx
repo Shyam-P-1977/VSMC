@@ -7,7 +7,7 @@ export function JobParts({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+        <span className="text-xs font-bold uppercase tracking-wider text-muted">
           Spare Parts Used ({selectedJob.Parts_Used?.length || 0})
         </span>
       </div>
@@ -18,23 +18,23 @@ export function JobParts({
           {selectedJob.Parts_Used.map(pu => (
             <div
               key={pu.ID}
-              className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between text-xs"
+              className="p-3 rounded-xl border border-edge bg-surface-raised flex items-center justify-between text-xs"
             >
               <div>
                 <div className="flex items-center gap-1.5">
                   {pu.sku && (
-                    <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                    <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                       {pu.sku}
                     </span>
                   )}
-                  <span className="font-bold text-slate-900 dark:text-white">{pu.Part_Name}</span>
+                  <span className="font-bold text-content">{pu.Part_Name}</span>
                 </div>
-                <span className="text-slate-400 font-mono text-[11px] mt-0.5 block">
+                <span className="text-slate-400 font-mono text-xs mt-0.5 block">
                   Qty: {pu.Quantity} {pu.unit || 'piece'} × ₹{pu.Unit_Price_At_Time}
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-mono font-bold text-slate-900 dark:text-white">₹{pu.Total_Price.toFixed(2)}</span>
+                <span className="font-mono font-bold text-content">₹{pu.Total_Price.toFixed(2)}</span>
                 {selectedJob.Status !== 'Completed' && (
                   <button
                     type="button"
@@ -67,7 +67,7 @@ export function JobParts({
         const categoryGroups = jobPartsOptions?.categories || {};
 
         return (
-          <form onSubmit={handleAddPart} className="p-3.5 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-850 space-y-3">
+          <form onSubmit={handleAddPart} className="p-3.5 rounded-panel border border-dashed border-edge bg-slate-50 dark:bg-slate-850 space-y-3">
             <div className="space-y-2">
               {/* Search filter for picker */}
               <div className="relative">
@@ -77,13 +77,13 @@ export function JobParts({
                   placeholder="Filter catalog by SKU or component name..."
                   value={partSearch}
                   onChange={e => setPartSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-teal-700 text-slate-900 dark:text-white"
+                  className="w-full pl-9 pr-3 py-1.5 bg-surface-raised border border-edge rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-teal-700 text-content"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div className="sm:col-span-2">
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1">
+                  <label className="text-xs font-semibold text-muted uppercase tracking-wider block mb-1">
                     Select Spare Part
                   </label>
                   <select
@@ -92,7 +92,7 @@ export function JobParts({
                       setPartId(e.target.value);
                       setPartQty(1);
                     }}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-700 font-medium"
+                    className="w-full rounded-xl border border-edge bg-surface-raised px-3 py-2 text-xs text-content focus:outline-none focus:ring-2 focus:ring-teal-700 font-medium"
                   >
                     <option value="">-- Choose Spare Part --</option>
                     {/* Suggested for this job */}
@@ -153,7 +153,7 @@ export function JobParts({
               </div>
 
               {chosenPartObj && (
-                <div className="flex items-center justify-between text-[11px] text-slate-500 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl font-mono">
+                <div className="flex items-center justify-between text-xs text-slate-500 bg-surface-muted p-2 rounded-xl font-mono">
                   <span>
                     Available Stock: <strong className={(chosenPartObj.Quantity_In_Stock ?? chosenPartObj.quantity ?? 0) === 0 ? 'text-red-500' : 'text-emerald-600'}>
                       {chosenPartObj.Quantity_In_Stock ?? chosenPartObj.quantity ?? 0} {chosenPartObj.unit || 'units'}

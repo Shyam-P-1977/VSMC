@@ -5,13 +5,14 @@ import { centerApi } from '../../api';
 import { Button, Select } from '../../shared/ui';
 import { coordinates, currentPosition } from './coordinates';
 
-export function LocationForm({ onSaved, submitLabel }) {
+export function LocationForm({ onSaved, submitLabel, initialLocation }) {
   const { userLocation, updateLocation } = useAuth();
+  const start = initialLocation || userLocation;
   const [cities, setCities] = useState([]);
-  const [city, setCity] = useState(userLocation.city || 'Pune');
-  const [area, setArea] = useState(userLocation.area || '');
+  const [city, setCity] = useState(start.city || 'Pune');
+  const [area, setArea] = useState(start.area || '');
   const [source, setSource] = useState({ city: '', areas: [] });
-  const [point, setPoint] = useState(coordinates(userLocation));
+  const [point, setPoint] = useState(coordinates(start));
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);

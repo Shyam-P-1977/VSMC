@@ -152,7 +152,7 @@ export function useBookingWizard() {
 
   // Fetch slots for center and date
   useEffect(() => {
-    const targetCenterId = center?.id || centerIdParam;
+    const targetCenterId = centerIdParam || center?.id;
     if (!targetCenterId || !selectedDate) return;
 
     let current = true;
@@ -195,10 +195,10 @@ export function useBookingWizard() {
   // Handle slot click + server availability check
   const handleSelectSlot = async (slot) => {
     const sId = slot.id || slot.Slot_ID;
-    const targetCenterId = center?.id || centerIdParam;
+    const targetCenterId = centerIdParam || center?.id;
 
+    const sequence = ++slotCheck.current;
     try {
-      const sequence = ++slotCheck.current;
       setSlotCheckResult(null);
       setCheckingSlot(true);
       setSelectedSlotId(sId);
@@ -213,9 +213,9 @@ export function useBookingWizard() {
         setSlotUnavailableModalOpen(true);
       }
     } catch (err) {
-      toast.error('Error validating slot availability');
+      if (sequence === slotCheck.current) toast.error('Error validating slot availability');
     } finally {
-      setCheckingSlot(false);
+      if (sequence === slotCheck.current) setCheckingSlot(false);
     }
   };
 

@@ -32,15 +32,15 @@ export function JobQueue({
       </div>
 
       {/* Status Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex items-center flex-wrap gap-2 pb-1">
         {['ALL', 'ACTIVE', 'Assigned', 'In Progress', 'Awaiting Parts', 'Completed'].map((tab) => (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+            aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)}
+            className={`min-h-11 px-4 py-2 rounded-control text-xs font-semibold whitespace-nowrap transition-colors ${
               activeTab === tab
                 ? 'bg-teal-900 text-white dark:bg-yellow-signal dark:text-ink font-bold shadow-sm'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                : 'bg-white dark:bg-slate-800 text-muted border border-edge'
             }`}
           >
             {tab === 'ACTIVE' ? `Active Jobs (${activeJobs.length})` : tab}
@@ -51,7 +51,7 @@ export function JobQueue({
       {/* Jobs List */}
       {loading ? (
         <div className="space-y-4">
-          {[1, 2, 3].map(i => <Skeleton key={i} className="h-28 rounded-3xl" />)}
+          {[1, 2, 3].map(i => <Skeleton key={i} className="h-28 rounded-panel" />)}
         </div>
       ) : filteredJobs.length === 0 ? (
         <EmptyState
@@ -65,11 +65,11 @@ export function JobQueue({
             <Card
               key={job.Request_ID}
               hoverEffect
-              className="p-5 md:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-soft"
+              className="p-5 md:p-6 bg-surface-raised border border-edge rounded-panel flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-soft"
             >
               <div className="space-y-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                  <span className="font-mono text-xs font-bold text-content">
                     Work Order #{job.Request_ID}
                   </span>
                   <StatusBadge status={job.Status} />
@@ -82,7 +82,7 @@ export function JobQueue({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <h4 className="text-lg font-bold text-slate-900 dark:text-white">
+                  <h4 className="text-lg font-bold text-content">
                     {job.Vehicle?.Make} {job.Vehicle?.Model} ({job.Vehicle?.Year})
                   </h4>
                   {job.Vehicle && (
@@ -90,12 +90,12 @@ export function JobQueue({
                   )}
                 </div>
 
-                <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-4">
-                  <span>Customer: <strong className="text-slate-800 dark:text-slate-200">{job.Customer_Name}</strong> ({job.Customer_Phone})</span>
+                <div className="text-xs text-muted flex flex-wrap gap-4">
+                  <span>Customer: <strong className="text-content">{job.Customer_Name}</strong> ({job.Customer_Phone})</span>
                   <span>Fuel: <strong>{job.Vehicle?.Fuel_Type}</strong></span>
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-1 italic bg-slate-50 dark:bg-slate-850 p-2 rounded-xl">
+                <p className="text-xs text-muted line-clamp-1 italic bg-slate-50 dark:bg-slate-850 p-2 rounded-xl">
                   "{job.Problem_Description || "Routine periodic vehicle service"}"
                 </p>
               </div>

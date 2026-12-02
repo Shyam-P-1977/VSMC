@@ -1,16 +1,17 @@
-import { Printer, Download, X } from 'lucide-react';
+import { Printer, Download } from 'lucide-react';
 import { Button, NumberPlate } from '../../shared/ui';
-import { paymentApi } from '../../api';
+import { downloadReceipt } from './downloadReceipt';
+import { Modal } from '../../shared/ui';
 
 export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
   if (!isOpen || !receipt) return null;
 
   const paymentId = receipt.payment_id || receipt.id;
-  const pdfUrl = paymentId ? paymentApi.getReceiptPdfUrl(paymentId) : null;
+
 
   const handleDownloadPdf = () => {
-    if (pdfUrl) {
-      window.open(pdfUrl, '_blank');
+    if (paymentId) {
+      downloadReceipt(paymentId);
     } else {
       window.print();
     }
@@ -27,16 +28,8 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
   const lineItems = receipt.line_items || [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto print:p-0 print:bg-white">
-      <div className="w-full max-w-3xl bg-surface-raised rounded-panel p-6 sm:p-10 shadow-2xl border border-edge my-8 relative print:border-none print:shadow-none print:p-0 print:my-0">
-        {/* Close Button (Hidden on Print) */}
-        <button
-          onClick={onClose}
-          className="absolute top-6 right-6 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition print:hidden"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
+    <Modal isOpen onClose={onClose} title="Official Payment Receipt" maxWidth="max-w-3xl" testId="receipt-dialog">
+      <div className="receipt-document space-y-3">
         {/* Receipt Header */}
         <div className="border-b border-edge pb-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -252,6 +245,6 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
           </Button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

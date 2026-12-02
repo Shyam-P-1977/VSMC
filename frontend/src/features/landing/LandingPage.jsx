@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { LandingLayout } from '../../app/layouts/LandingLayout';
 import { Button, Select, Squiggle } from '../../shared/ui';
 import { catalogApi, centerApi } from '../../api';
+import apiClient from '../../api/client';
 import { useAuth } from '../../app/context/AuthContext';
 import { RegisterCenterModal } from './RegisterCenterModal';
 import { Benefits, ContactAndAction, HowItWorks, ServiceCatalog, TestimonialsAndFaq, TrustStrip, WorkshopLocator } from './LandingContent';
@@ -28,6 +29,7 @@ export function LandingPage() {
 
   useEffect(() => {
     let current = true;
+    apiClient.get('/health').catch(() => {});
     centerApi.getCities().then(result => { if (current && result.cities?.length) setCities(result.cities.map(item => typeof item === 'string' ? item : item.name)); }).catch(() => {});
     catalogApi.getServices().then(result => { if (current) setServices(result.services || []); }).catch(() => { if (current) setServicesError(true); }).finally(() => { if (current) setServicesLoading(false); });
     return () => { current = false; };
@@ -53,8 +55,7 @@ export function LandingPage() {
         await updateLocation({ city, area, state: 'Maharashtra', latitude: location?.lat, longitude: location?.lng });
         navigate('/customer/centers');
       } else {
-        sessionStorage.setItem('vscms_temp_location', JSON.stringify({ city, area, latitude: location?.lat, longitude: location?.lng }));
-        navigate('/login?tab=customer');
+        navigate('/login?tab=customer', { state: { serviceArea: { city, area, latitude: location?.lat, longitude: location?.lng } } });
       }
     } catch { navigate('/login?tab=customer'); }
     finally { setSearching(false); }
@@ -75,7 +76,7 @@ export function LandingPage() {
           <p className="max-w-sm text-body leading-relaxed text-muted">Book a workshop, follow the repair, and see exactly what you pay for.</p>
           <form onSubmit={find} data-testid="workshop-search" className="ui-panel mt-6 grid gap-2 p-3 sm:grid-cols-2">
             <Select label="City" value={city} onChange={event => { setAreasLoading(true); setAreas([]); setArea(''); setCity(event.target.value); }} options={cities.map(value => ({ value, label: value }))} />
-            <Select label="Area" value={area} onChange={event => setArea(event.target.value)} disabled={areasLoading || !areas.length} options={areas.length ? areas.map(item => ({ value: item.name, label: item.name })) : [{ value: '', label: areasLoading ? 'Loading areas…' : 'No areas available' }]} />
+            <Select label="Area" value={area} onChange={event => setArea(event.target.value)} disabled={areasLoading || !areas.length} options={areas.length ? areas.map(item => ({ value: item.name, label: item.name })) : [{ value: '', label: areasLoading ? 'Loading areasâ€¦' : 'No areas available' }]} />
             <Button type="submit" icon={ArrowRight} isLoading={searching} disabled={!area} className="sm:col-span-2">Find a workshop</Button>
           </form>
         </div>

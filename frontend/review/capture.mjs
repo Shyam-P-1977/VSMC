@@ -115,7 +115,7 @@ try {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
       await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: pref }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
       for (const spec of routes) {
-        const [route, name, marker, role] = spec.split('|');
+        const [route, name, marker, role, expectedRoute = route] = spec.split('|');
         reviewRole = role || '';
         if (previousScript) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: previousScript });
         previousScript = (await send('Page.addScriptToEvaluateOnNewDocument', {
@@ -126,7 +126,7 @@ try {
         const before = logs.length;
         await send('Page.navigate', { url: origin + route });
         try {
-          await waitFor(async () => evaluate(`location.href === ${key(origin + route)} && Boolean(document.querySelector('#root')?.innerText.trim().length > 25) && ${marker ? `Boolean(document.querySelector(${key(marker)}))` : 'true'}`), 30_000);
+          await waitFor(async () => evaluate(`location.href === ${key(origin + expectedRoute)} && Boolean(document.querySelector('#root')?.innerText.trim().length > 25) && ${marker ? `Boolean(document.querySelector(${key(marker)}))` : 'true'}`), 30_000);
         } catch (error) {
           const current = await evaluate('({url: location.href, text: document.body?.innerText.slice(0, 350)})').catch(() => null);
           throw new Error(`Could not verify ${route}: ${JSON.stringify(current)} ${[...logs.slice(before), ...network.slice(-8)].join('; ')}`, { cause: error });

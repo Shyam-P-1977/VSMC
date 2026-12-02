@@ -6,7 +6,7 @@ export function JobLabour({
 }) {
   return (
     <div className="space-y-3">
-      <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
         Labour Hours & Technician Notes ({selectedJob.Labour_Entries?.length || 0})
       </span>
 
@@ -16,17 +16,17 @@ export function JobLabour({
           {selectedJob.Labour_Entries.map(l => (
             <div
               key={l.ID}
-              className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs space-y-1"
+              className="p-3 rounded-xl border border-edge bg-surface-raised text-xs space-y-1"
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900 dark:text-white">{l.Description}</span>
+                <span className="font-bold text-content">{l.Description}</span>
                 <span className="font-mono font-bold">₹{l.Total_Charge.toFixed(2)}</span>
               </div>
-              <div className="text-slate-500 font-mono text-[11px]">
+              <div className="text-slate-500 font-mono text-xs">
                 {l.Hours} hrs @ ₹{l.Rate_Per_Hour}/hr
               </div>
               {l.Repair_Notes && (
-                <p className="text-slate-600 dark:text-slate-300 italic pt-1 border-t border-slate-100 dark:border-slate-800">
+                <p className="text-muted italic pt-1 border-t border-edge">
                   {l.Repair_Notes}
                 </p>
               )}
@@ -39,7 +39,7 @@ export function JobLabour({
 
       {/* Add Labour Form */}
       {selectedJob.Status !== 'Completed' && (
-        <form onSubmit={handleAddLabour} className="p-3.5 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-850 space-y-3">
+        <form onSubmit={handleAddLabour} className="p-3.5 rounded-panel border border-dashed border-edge bg-slate-50 dark:bg-slate-850 space-y-3">
           <Input
             label="Labour Task Description"
             placeholder="e.g. Diagnostic scan & brake rotor calibration"
@@ -60,7 +60,7 @@ export function JobLabour({
             <Input
               label="Hourly Rate (₹)"
               type="number"
-              value={labourRate}
+              min="0" step="0.01" value={labourRate}
               onChange={(e) => setLabourRate(e.target.value)}
               required
             />

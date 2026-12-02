@@ -46,7 +46,7 @@ export function VehicleAndSlotStep({
             {vehicles.map((v) => {
               const isSelected = selectedVehicleId === v.Vehicle_ID;
               return (
-                <div
+                <button type="button" aria-pressed={isSelected}
                   key={v.Vehicle_ID}
                   onClick={() => setSelectedVehicleId(v.Vehicle_ID)}
                   className={`p-4 rounded-panel border-2 cursor-pointer transition-all flex flex-col justify-between ${
@@ -69,7 +69,7 @@ export function VehicleAndSlotStep({
                       {v.Year} • {v.Fuel_Type}
                     </p>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -89,10 +89,10 @@ export function VehicleAndSlotStep({
 
         {/* Date Input */}
         <div className="max-w-xs">
-          <label className="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">
+          <label htmlFor="appointment-date" className="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">
             Select Appointment Date
           </label>
-          <input
+          <input id="appointment-date"
             type="date"
             value={selectedDate}
             min={new Date().toISOString().split('T')[0]}

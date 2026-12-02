@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { FileText, CheckCircle2, Calendar, Car } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
 import { Card, StatusBadge, NumberPlate, EmptyState, Skeleton } from '../../shared/ui';
 import { requestApi } from '../../api';
@@ -32,7 +32,7 @@ export function MechanicHistory() {
       <div className="space-y-6">
         {loading ? (
           <div className="space-y-4">
-            {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 rounded-3xl" />)}
+            {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 rounded-panel" />)}
           </div>
         ) : completedJobs.length === 0 ? (
           <EmptyState
@@ -46,11 +46,11 @@ export function MechanicHistory() {
               <Card
                 key={job.Request_ID}
                 hoverEffect
-                className="p-5 md:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-soft"
+                className="p-5 md:p-6 bg-surface-raised border border-edge rounded-panel flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-soft"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                    <span className="font-mono text-xs font-bold text-content">
                       Work Order #{job.Request_ID}
                     </span>
                     <StatusBadge status={job.Status} />
@@ -60,7 +60,7 @@ export function MechanicHistory() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                    <h4 className="text-base font-bold text-content">
                       {job.Vehicle?.Make} {job.Vehicle?.Model} ({job.Vehicle?.Year})
                     </h4>
                     {job.Vehicle && (
@@ -74,8 +74,8 @@ export function MechanicHistory() {
                 </div>
 
                 <div className="text-right">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Invoice Issued</span>
-                  <span className="font-mono text-base font-bold text-slate-900 dark:text-white">
+                  <span className="text-xs text-slate-400 uppercase font-bold block">Invoice Issued</span>
+                  <span className="font-mono text-base font-bold text-content">
                     {job.Invoice_Number || 'Generated'}
                   </span>
                   {job.Invoice_Total && (

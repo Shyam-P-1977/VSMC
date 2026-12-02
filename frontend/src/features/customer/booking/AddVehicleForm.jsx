@@ -1,5 +1,5 @@
 import { Modal } from '../../../shared/ui';
-import { X } from 'lucide-react';
+
 import { Button, Input } from '../../../shared/ui';
 
 export function AddVehicleForm({
@@ -8,12 +8,6 @@ export function AddVehicleForm({
   return (
     <Modal isOpen onClose={() => setShowAddVehicleModal(false)} title="Add a vehicle">
       <div className="space-y-3">
-        <button
-          onClick={() => setShowAddVehicleModal(false)}
-          className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-        >
-          <X className="w-5 h-5" />
-        </button>
 
         <h3 className="text-xl font-bold text-content mb-1">
           Register New Vehicle

@@ -1,7 +1,7 @@
 import { AttachmentPhoto } from '../../../shared/ui/AttachmentPhoto';
 import { FileText, CheckCircle2, AlertCircle, Phone, ExternalLink, CreditCard, Star } from 'lucide-react';
 import { Button, Badge, StatusBadge, Timeline, Modal, NumberPlate } from '../../../shared/ui';
-import { requestApi } from '../../../api';
+
 
 export function BookingDetails({
   navigate, selectedRequest, detailModalOpen, setDetailModalOpen, setCancelModalOpen, handleOpenPayment, handleOpenReceiptModal

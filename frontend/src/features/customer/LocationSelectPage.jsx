@@ -7,6 +7,6 @@ export function LocationSelectPage() {
   const navigate = useNavigate();
   const from = location.state?.from;
   return <DashboardLayout title="Choose your service location" subtitle="Use your device location or choose a service area in Maharashtra.">
-    <Card className="max-w-xl"><LocationForm submitLabel="Continue to Service Centers" onSaved={() => navigate(from ? from.pathname + (from.search || '') : '/customer/centers', { replace: true })} /></Card>
+    <Card className="max-w-xl"><LocationForm initialLocation={location.state?.serviceArea} submitLabel="Continue to Service Centers" onSaved={() => navigate(from ? from.pathname + (from.search || '') : '/customer/centers', { replace: true })} /></Card>
   </DashboardLayout>;
 }

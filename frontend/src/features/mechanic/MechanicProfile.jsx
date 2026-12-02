@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { User, Phone, Wrench, Lock, Save } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
@@ -51,13 +51,13 @@ export function MechanicProfile() {
       subtitle="View your assigned bay credentials and account security"
     >
       <div className="max-w-xl mx-auto">
-        <Card className="p-6 md:p-8 space-y-6 bg-white dark:bg-slate-900 shadow-soft rounded-3xl border border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-            <div className="w-12 h-12 rounded-2xl bg-yellow-signal text-ink flex items-center justify-center font-bold">
+        <Card className="p-6 md:p-8 space-y-6 bg-surface-raised shadow-soft rounded-panel border border-edge">
+          <div className="flex items-center gap-4 pb-4 border-b border-edge">
+            <div className="w-12 h-12 rounded-panel bg-yellow-signal text-ink flex items-center justify-center font-bold">
               <Wrench className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+              <h3 className="text-xl font-display uppercase tracking-wide font-black text-content">
                 {user?.Name}
               </h3>
               <p className="text-xs text-teal-600 dark:text-yellow-signal font-semibold">

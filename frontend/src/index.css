@@ -123,3 +123,11 @@
   .ui-dialog { position: static; max-height: none; overflow: visible; color: #000; background: #fff; border: 0; box-shadow: none; }
   .ui-dialog::backdrop { background: transparent; }
 }
+
+@media print {
+  body:has(.receipt-document) #root > * { visibility: hidden; }
+  body:has(.receipt-document) .ui-dialog { position: absolute; inset: 0; margin: 0; max-width: none; width: 100%; }
+  .ui-dialog:has(.receipt-document) header { display: none; }
+  .ui-dialog:has(.receipt-document) > div, .ui-dialog:has(.receipt-document) > div > div { max-height: none; overflow: visible; }
+  .receipt-document, .receipt-document * { visibility: visible; }
+}

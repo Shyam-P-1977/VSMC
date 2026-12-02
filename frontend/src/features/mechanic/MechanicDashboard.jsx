@@ -4,17 +4,11 @@ import { JobStatusControls } from './workbench/JobStatusControls';
 import { JobParts } from './workbench/JobParts';
 import { JobLabour } from './workbench/JobLabour';
 import { CompletionChecklist } from './workbench/CompletionChecklist';
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import {
-  Wrench, Clock, CheckCircle2, AlertTriangle, User,
-  Plus, Trash2, ArrowRight, Eye, ShieldAlert, Sparkles, Check, Search
-} from 'lucide-react';
+
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
-import {
-  Card, StatCard, Button, Badge, StatusBadge, Drawer,
-  Input, Select, Textarea, NumberPlate, EmptyState, Skeleton
-} from '../../shared/ui';
+import { StatusBadge, Drawer } from '../../shared/ui';
 import { requestApi, mechanicApi, inventoryApi } from '../../api';
 
 export function MechanicDashboard() {
@@ -79,6 +73,7 @@ export function MechanicDashboard() {
       setPartSearch('');
       setPartId('');
       setPartQty(1);
+      setNoPartsUsed(false); setLabourDesc(''); setLabourNotes('');
       const [res, partsRes] = await Promise.all([
         requestApi.getById(job.Request_ID),
         inventoryApi.getMechanicJobOptions(job.Request_ID).catch(() => null)
@@ -265,7 +260,7 @@ export function MechanicDashboard() {
         {selectedJob && (
           <div className="space-y-6 pb-8">
             {/* Customer & Vehicle Card */}
-            <div className="p-4 rounded-2xl bg-teal-900 text-white flex items-center justify-between">
+            <div className="p-4 rounded-panel bg-teal-900 text-white flex items-center justify-between">
               <div>
                 <p className="text-xs text-teal-300 font-bold uppercase tracking-wider">Vehicle in Bay</p>
                 <h4 className="text-lg font-bold">{selectedJob.Vehicle?.Make} {selectedJob.Vehicle?.Model} ({selectedJob.Vehicle?.Year})</h4>
