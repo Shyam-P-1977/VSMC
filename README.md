@@ -4,6 +4,43 @@ A production-grade, full-stack **Vehicle Service Center Management System (VSCMS
 
 ---
 
+## Live Demo
+
+- **Frontend (Vercel):** https://vscms-workshops.vercel.app
+- **Backend API (Render):** `https://<your-render-service>.onrender.com/api/health`
+
+## Architecture
+
+```
+Browser
+  │
+  ▼  HTTPS (SPA + static assets)
+Vercel (React + Vite, frontend/)
+  │
+  ▼  HTTPS REST API + JWT (/api/*)
+Render (Flask + Gunicorn, backend/)
+  ├──▶ TiDB Cloud Starter (MySQL-compatible over TLS)
+  └──▶ Cloudinary (Persistent booking attachment photos)
+```
+
+## Environment Variables
+
+| Variable | Component | Description |
+|---|---|---|
+| `DATABASE_URL` | Backend | MySQL/TiDB or PostgreSQL SQLAlchemy connection URL |
+| `SECRET_KEY` | Backend | Flask session signing secret |
+| `JWT_SECRET_KEY` | Backend | JWT HMAC-SHA256 signing secret |
+| `FRONTEND_ORIGINS` | Backend | Comma-separated allowed CORS origins (Vercel URL, localhost) |
+| `FRONTEND_ORIGIN_REGEX` | Backend | Optional regex for Vercel preview deployment origins |
+| `STORAGE_BACKEND` | Backend | Attachment storage driver (`local` for dev, `cloudinary` for prod) |
+| `CLOUDINARY_CLOUD_NAME` | Backend | Cloudinary cloud name (when `STORAGE_BACKEND=cloudinary`) |
+| `CLOUDINARY_API_KEY` | Backend | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Backend | Cloudinary API secret |
+| `BOOTSTRAP_DEMO` | Backend | Set `true` on initial deploy to seed demo accounts if DB is empty |
+| `DB_SSL` / `DB_SSL_CA` | Backend | Enable TLS and optional CA bundle path for hosted MySQL/TiDB |
+| `VITE_API_URL` | Frontend | Public backend API base URL ending with `/api` |
+| `VITE_GOOGLE_MAPS_API_KEY` | Frontend | Optional Google Maps API key (falls back to OpenStreetMap) |
+
 ## Hosted deployment
 
 Vercel builds the `frontend` directory with Vite. Set `VITE_API_URL` to the public Render API URL including `/api` in the Vercel project's production environment. Set `CORS_ORIGINS` on Render to the Vercel site's exact origin.
