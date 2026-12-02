@@ -5,12 +5,14 @@ from functools import wraps
 from flask import request, jsonify, current_app
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
+from flask_migrate import Migrate
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from passlib.hash import bcrypt
 
 db = SQLAlchemy()
 cors = CORS()
+migrate = Migrate()
 
 @event.listens_for(Engine, "connect")
 def set_sqlite_pragma(dbapi_connection, connection_record):

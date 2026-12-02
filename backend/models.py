@@ -412,7 +412,7 @@ class Request_Attachment(db.Model):
     Attachment_ID = db.Column(db.Integer, primary_key=True)
     Request_ID = db.Column(db.Integer, db.ForeignKey('service_requests.Request_ID', ondelete='CASCADE'), nullable=False)
     Filename = db.Column(db.String(255), nullable=False)
-    Stored_Path = db.Column(db.String(255), nullable=False)
+    Stored_Path = db.Column(db.String(512), nullable=False)
     Mime_Type = db.Column(db.String(50), nullable=False)
     Size_Bytes = db.Column(db.Integer, nullable=False)
     Created_At = db.Column(timestamp_type, default=datetime.utcnow)

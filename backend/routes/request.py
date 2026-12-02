@@ -2,12 +2,13 @@ import os
 import uuid
 from io import BytesIO
 from werkzeug.utils import secure_filename
-from flask import Blueprint, request, jsonify, current_app, send_file, send_from_directory
+from flask import Blueprint, request, jsonify, current_app, send_file
 from extensions import db, token_required, role_required
 from models import Service_Request, Request_Attachment, AttachmentContent, Vehicle, User, Mechanic, Service_Center, Time_Slot
 from services.booking_service import (
     create_booking, cancel_booking, accept_booking, reject_booking, assign_mechanic_to_request
 )
+from services.storage import get_storage_driver
 from services.tenancy import get_current_center_id, scoped_requests, get_or_404_in_center
 
 request_bp = Blueprint('request', __name__, url_prefix='/api')
@@ -311,10 +312,8 @@ def upload_attachments(request_id):
         return jsonify({"error": f"Upload exceeds maximum 3 files limit (currently {existing_count} attached)", "code": "LIMIT_EXCEEDED"}), 400
 
     saved_attachments = []
-    upload_dir = current_app.config['UPLOAD_FOLDER']
     use_database = current_app.config['STORE_ATTACHMENTS_IN_DATABASE']
-    if not use_database:
-        os.makedirs(upload_dir, exist_ok=True)
+    storage = None if use_database else get_storage_driver()
 
     for f in uploaded_files:
         if not f.filename:
@@ -334,10 +333,12 @@ def upload_attachments(request_id):
 
         original_ext = f.filename.rsplit('.', 1)[-1].lower() if '.' in f.filename else 'jpg'
         safe_stored_name = f"{uuid.uuid4().hex}.{original_ext}"
+        stored_path = safe_stored_name if use_database else storage.save(f, safe_stored_name)
+
         att = Request_Attachment(
             Request_ID=req.Request_ID,
             Filename=secure_filename(f.filename),
-            Stored_Path=safe_stored_name,
+            Stored_Path=stored_path,
             Mime_Type=mime_type,
             Size_Bytes=size_bytes
         )
@@ -345,8 +346,6 @@ def upload_attachments(request_id):
         if use_database:
             db.session.flush()
             db.session.add(AttachmentContent(attachment_id=att.Attachment_ID, content=f.read()))
-        else:
-            f.save(os.path.join(upload_dir, safe_stored_name))
         saved_attachments.append(att)
 
     db.session.commit()
@@ -371,11 +370,6 @@ def download_attachment(request_id, attachment_id):
         file = db.session.get(AttachmentContent, attachment_id)
         if file is not None:
             return send_file(BytesIO(file.content), mimetype=att.Mime_Type, download_name=att.Filename)
-    upload_dir = current_app.config['UPLOAD_FOLDER']
-    return send_from_directory(
-        upload_dir,
-        att.Stored_Path,
-        mimetype=att.Mime_Type,
-        as_attachment=False,
-        download_name=att.Filename
-    )
+
+    storage = get_storage_driver()
+    return storage.serve(att.Stored_Path, att.Mime_Type, att.Filename)

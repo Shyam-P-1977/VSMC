@@ -1,4 +1,4 @@
-from services.catalog_setup import ensure_catalog
+﻿from services.catalog_setup import ensure_catalog
 import uuid
 from datetime import datetime, date, timedelta
 from app import create_app
@@ -41,9 +41,17 @@ def ensure_center_slots(center_id, start_date=None, days_ahead=14):
                 )
                 db.session.add(slot)
 
-def seed_all():
-    app = create_app()
-    with app.app_context():
+def seed_data():
+    """Idempotently seed demo data within an active Flask app context."""
+    seed_all(use_existing_context=True)
+
+def seed_all(use_existing_context=False):
+    from contextlib import nullcontext
+    ctx = nullcontext() if use_existing_context else create_app().app_context()
+    with ctx:
+        if User.query.first() is not None:
+            print("[*] Database already contains users; skipping demo seed.")
+            return
         print("[*] Starting VSCMS Multi-Center database seeding...")
 
         # 0. Global Catalog of 11 Services
@@ -586,7 +594,7 @@ def seed_all():
             # Invoice Line Items
             db.session.add(Invoice_Line_Item(invoice_id=inv.Invoice_ID, item_type="Service", description="Wheel Alignment & Balancing (4-Wheel)", quantity=1.0, unit_price=799.0, amount=799.0))
             db.session.add(Invoice_Line_Item(invoice_id=inv.Invoice_ID, item_type="Part", description="Front Disc Brake Pads Set (OEM)", quantity=1.0, unit_price=1450.0, amount=1450.0))
-            db.session.add(Invoice_Line_Item(invoice_id=inv.Invoice_ID, item_type="Labour", description="Steering & Caliper Realignment (1.5 hrs @ ₹400/hr)", quantity=1.5, unit_price=400.0, amount=600.0))
+            db.session.add(Invoice_Line_Item(invoice_id=inv.Invoice_ID, item_type="Labour", description="Steering & Caliper Realignment (1.5 hrs @ â‚¹400/hr)", quantity=1.5, unit_price=400.0, amount=600.0))
 
             # Payment
             txn_code = f"TXN-UPI-{uuid.uuid4().hex[:8].upper()}"
