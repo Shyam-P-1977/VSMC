@@ -1,66 +1,38 @@
-import React from 'react';
+import { useId } from 'react';
 
-export function Tabs({
-  tabs = [],
-  activeTab,
-  onChange,
-  className = '',
-  variant = 'pill' // 'pill' or 'underline'
-}) {
+export function Tabs({ tabs = [], activeTab, onChange, className = '', variant = 'pill', label = 'Sections', id }) {
+  const uid = useId();
+  const groupId = id || uid;
+  const activeIndex = Math.max(0, tabs.findIndex(tab => tab.id === activeTab));
+  function onKeyDown(event, index) {
+    const enabledTabs = tabs.map((tab, position) => tab.disabled ? -1 : position).filter(position => position !== -1);
+    const position = enabledTabs.indexOf(index);
+    const targets = {
+      ArrowLeft: enabledTabs[(position - 1 + enabledTabs.length) % enabledTabs.length],
+      ArrowRight: enabledTabs[(position + 1) % enabledTabs.length],
+      Home: enabledTabs[0],
+      End: enabledTabs.at(-1),
+    };
+    const target = targets[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    onChange(tabs[target].id);
+    document.getElementById(`${groupId}-tab-${tabs[target].id}`)?.focus();
+  }
   return (
-    <div className={`flex items-center gap-1.5 overflow-x-auto pb-1 ${className}`}>
-      {tabs.map((tab) => {
-        const isActive = activeTab === tab.id;
-        const Icon = tab.icon;
-
-        if (variant === 'underline') {
-          return (
-            <button
-              key={tab.id}
-              onClick={() => onChange(tab.id)}
-              className={`flex items-center gap-2 py-3 px-4 text-sm font-semibold border-b-2 whitespace-nowrap transition-colors ${
-                isActive
-                  ? 'border-yellow-signal text-teal-900 dark:text-yellow-signal font-bold'
-                  : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-              }`}
-            >
-              {Icon && <Icon className="w-4 h-4" />}
-              {tab.label}
-              {tab.count !== undefined && (
-                <span className={`px-2 py-0.5 rounded-full text-xs ${
-                  isActive ? 'bg-yellow-signal text-ink font-mono' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
-                }`}>
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          );
-        }
-
-        return (
-          <button
-            key={tab.id}
-            onClick={() => onChange(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs md:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
-              isActive
-                ? 'bg-teal-900 text-white dark:bg-yellow-signal dark:text-ink shadow-sm'
-                : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
-            }`}
-          >
-            {Icon && <Icon className="w-4 h-4" />}
-            {tab.label}
-            {tab.count !== undefined && (
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${
-                isActive
-                  ? 'bg-white/20 dark:bg-ink/20 text-current'
-                  : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-              }`}>
-                {tab.count}
-              </span>
-            )}
-          </button>
-        );
-      })}
+    <div role="tablist" aria-label={label} className={`flex max-w-full items-center gap-1 overflow-auto p-1 ${variant === 'underline' ? 'border-b border-edge' : 'rounded-control bg-surface-muted'} ${className}`}>
+      {tabs.map(({ id: tabId, label: tabLabel, icon: Icon, count, disabled, panelId }, index) => (
+        <button
+          key={tabId} id={`${groupId}-tab-${tabId}`} role="tab" type="button" aria-selected={index === activeIndex}
+          aria-controls={panelId} tabIndex={index === activeIndex ? 0 : -1} disabled={disabled}
+          onClick={() => onChange(tabId)} onKeyDown={event => onKeyDown(event, index)}
+          className={`flex min-h-11 min-w-0 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control px-3 text-sm font-semibold transition-colors disabled:opacity-50 ${index === activeIndex ? 'bg-surface-raised text-content shadow-panel' : 'text-muted hover:text-content'}`}
+        >
+          {Icon && <Icon aria-hidden className="size-4 shrink-0" />}
+          {tabLabel}
+          {count !== undefined && <span className="rounded-full bg-surface-muted px-1.5 py-0.5 font-mono text-xs">{count}</span>}
+        </button>
+      ))}
     </div>
   );
 }

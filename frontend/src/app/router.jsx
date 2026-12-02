@@ -1,20 +1,10 @@
-import React, { lazy, Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from './guards/ProtectedRoute';
 import { LocationGuard } from './guards/LocationGuard';
 import { ErrorBoundary } from './guards/ErrorBoundary';
-
-// Loading fallback
-function PageLoader() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFA] dark:bg-[#042828]">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 border-4 border-teal-600 border-t-yellow-signal rounded-full animate-spin"></div>
-        <p className="text-sm font-semibold text-teal-900 dark:text-teal-100">Loading VSCMS Module...</p>
-      </div>
-    </div>
-  );
-}
+import { RouteFeedback, RouteLoading } from './guards/RouteFeedback';
+const DesignSystem = import.meta.env.DEV ? lazy(() => import('../features/DesignSystem').then(m => ({ default: m.DesignSystem }))) : null;
 
 // Lazy loaded page components
 // Public & Auth
@@ -56,8 +46,9 @@ const PlatformAdminPage = lazy(() => import('../features/platform/PlatformAdminP
 export function AppRouter() {
   return (
     <ErrorBoundary>
-      <Suspense fallback={<PageLoader />}>
+      <Suspense fallback={<RouteLoading />}>
         <Routes>
+          {DesignSystem && <Route path="/design-system" element={<DesignSystem />} />}
           {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -324,7 +315,8 @@ export function AppRouter() {
           />
 
           {/* Catch-all route */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/403" element={<RouteFeedback code={403} />} />
+          <Route path="*" element={<RouteFeedback code={404} />} />
         </Routes>
       </Suspense>
     </ErrorBoundary>

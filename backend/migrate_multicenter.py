@@ -62,6 +62,7 @@ def run_migration():
     # Now run SQLAlchemy db.create_all() inside app context
     app = Flask(__name__)
     app.config.from_object(Config)
+    app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
     db.init_app(app)
 
     with app.app_context():

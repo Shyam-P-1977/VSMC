@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { User, Phone, MapPin, Lock, Save } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
@@ -56,12 +56,12 @@ export function CustomerProfile() {
       subtitle="Manage your personal contact credentials and security settings"
     >
       <div className="max-w-2xl mx-auto">
-        <Card className="p-6 md:p-8 space-y-6 bg-white dark:bg-slate-900 shadow-soft rounded-3xl border border-slate-200/80 dark:border-slate-800">
+        <Card className="p-6 md:p-8 space-y-6 bg-surface-raised shadow-soft rounded-panel border border-edge">
           <div>
-            <h3 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+            <h3 className="text-xl font-display uppercase tracking-wide font-black text-content">
               Account Information
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-muted mt-1">
               Your contact details are used for vehicle delivery alerts and automated billing
             </p>
           </div>
@@ -99,8 +99,8 @@ export function CustomerProfile() {
               onChange={(e) => setAddress(e.target.value)}
             />
 
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
+            <div className="pt-4 border-t border-edge">
+              <h4 className="text-sm font-bold text-content mb-3">
                 Change Password (Leave blank to keep current)
               </h4>
               <Input

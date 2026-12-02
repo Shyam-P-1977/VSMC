@@ -1,13 +1,6 @@
-import io
-import os
-import sys
 import pytest
 from datetime import datetime, date
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
-from app import create_app
-from config import TestConfig
 from extensions import db, hash_password, generate_jwt
 from models import (
     User, Mechanic, Vehicle, Service, Time_Slot, Service_Request,
@@ -15,25 +8,6 @@ from models import (
     Invoice, Payment, Service_Center, Center_Service
 )
 from services.booking_service import ensure_slots_for_date
-
-@pytest.fixture
-def app():
-    app = create_app(TestConfig)
-    with app.app_context():
-        db.create_all()
-        yield app
-        db.session.remove()
-        try:
-            with db.engine.connect() as conn:
-                conn.exec_driver_sql("PRAGMA foreign_keys=OFF")
-                db.metadata.drop_all(bind=conn)
-                conn.commit()
-        except Exception:
-            pass
-
-@pytest.fixture
-def client(app):
-    return app.test_client()
 
 @pytest.fixture
 def auth_tokens(app):

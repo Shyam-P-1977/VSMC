@@ -1,6 +1,9 @@
 Flask
 flask-cors
 Flask-SQLAlchemy
+PyMySQL[rsa]>=1.1,<2
+psycopg[binary]>=3.2,<4
+gunicorn>=23,<27
 python-dotenv
 PyJWT
 passlib

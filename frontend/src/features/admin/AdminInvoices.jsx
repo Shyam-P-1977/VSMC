@@ -1,14 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import {
-  FileText, DollarSign, CheckCircle2, Clock, AlertCircle,
-  Search, Eye, PlusCircle, CreditCard, Download, ShieldCheck
-} from 'lucide-react';
+import { FileText, Search, Eye, PlusCircle, CreditCard, Download, ShieldCheck } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
-import {
-  Card, Button, Badge, StatusBadge, Modal,
-  Input, Select, Textarea, Skeleton
-} from '../../shared/ui';
+import { Card, Button, Badge, Modal, Input, Select, Skeleton } from '../../shared/ui';
 import { billingApi } from '../../api';
 
 export function AdminInvoices() {
@@ -135,7 +129,7 @@ export function AdminInvoices() {
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 statusFilter === ''
                   ? 'bg-teal-900 text-white shadow-sm dark:bg-signal-yellow dark:text-neutral-900'
-                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400'
+                  : 'bg-surface-muted text-muted'
               }`}
             >
               All Invoices
@@ -145,7 +139,7 @@ export function AdminInvoices() {
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 statusFilter === 'Unpaid'
                   ? 'bg-red-600 text-white shadow-sm'
-                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400'
+                  : 'bg-surface-muted text-muted'
               }`}
             >
               Unpaid Dues
@@ -155,7 +149,7 @@ export function AdminInvoices() {
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 statusFilter === 'Paid'
                   ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400'
+                  : 'bg-surface-muted text-muted'
               }`}
             >
               Settled / Paid
@@ -169,7 +163,7 @@ export function AdminInvoices() {
               placeholder="Search invoice #, customer..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
+              className="w-full pl-10 pr-4 py-2 bg-surface-raised border border-edge rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
             />
           </div>
         </div>
@@ -177,20 +171,20 @@ export function AdminInvoices() {
         {/* Invoices Table */}
         {loading ? (
           <div className="space-y-3">
-            {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-16 rounded-2xl" />)}
+            {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-16 rounded-panel" />)}
           </div>
         ) : filteredInvoices.length === 0 ? (
           <Card className="text-center py-12">
             <FileText className="w-12 h-12 text-neutral-300 dark:text-neutral-700 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-neutral-800 dark:text-white">No Invoices Found</h3>
+            <h3 className="text-lg font-bold text-content">No Invoices Found</h3>
             <p className="text-sm text-neutral-500 mt-1">Invoices are automatically generated once technicians complete jobs.</p>
           </Card>
         ) : (
-          <div className="bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+          <div className="bg-surface-raised rounded-panel border border-edge shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                  <tr className="border-b border-edge bg-neutral-50/50 dark:bg-neutral-800/40 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                     <th className="py-3.5 px-4">Invoice #</th>
                     <th className="py-3.5 px-4">Client</th>
                     <th className="py-3.5 px-4">Work Order</th>
@@ -211,12 +205,12 @@ export function AdminInvoices() {
                           #{inv.Invoice_Number}
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-neutral-900 dark:text-white">
+                          <div className="font-semibold text-content">
                             {inv.Customer?.Name || 'Client'}
                           </div>
                           <div className="text-xs text-neutral-500">{inv.Customer?.Contact}</div>
                         </td>
-                        <td className="py-3.5 px-4 font-mono text-xs text-neutral-600 dark:text-neutral-400">
+                        <td className="py-3.5 px-4 font-mono text-xs text-muted">
                           Order #{inv.Request_ID}
                         </td>
                         <td className="py-3.5 px-4 text-xs">
@@ -288,7 +282,7 @@ export function AdminInvoices() {
         >
           {viewInvoice && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900 flex items-center justify-between">
+              <div className="p-4 rounded-panel bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900 flex items-center justify-between">
                 <div>
                   <div className="text-xs font-bold text-teal-800 dark:text-teal-400 uppercase">Settlement Status</div>
                   <Badge variant={viewInvoice.Status === 'Paid' ? 'success' : 'danger'} className="mt-1">
@@ -306,15 +300,15 @@ export function AdminInvoices() {
               {/* Line items table */}
               <div className="divide-y divide-neutral-200 dark:divide-neutral-700 text-sm">
                 <div className="py-2.5 flex justify-between">
-                  <span className="text-neutral-600 dark:text-neutral-400">Technician Labour Charges</span>
+                  <span className="text-muted">Technician Labour Charges</span>
                   <span className="font-mono font-semibold">₹{viewInvoice.Labour_Charge?.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="py-2.5 flex justify-between">
-                  <span className="text-neutral-600 dark:text-neutral-400">Spare Parts & Components Cost</span>
+                  <span className="text-muted">Spare Parts & Components Cost</span>
                   <span className="font-mono font-semibold">₹{viewInvoice.Parts_Cost?.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="py-2.5 flex justify-between">
-                  <span className="text-neutral-600 dark:text-neutral-400">GST (18% Integrated Goods & Service Tax)</span>
+                  <span className="text-muted">GST (18% Integrated Goods & Service Tax)</span>
                   <span className="font-mono font-semibold">₹{viewInvoice.GST_Amount?.toLocaleString('en-IN')}</span>
                 </div>
                 {viewInvoice.Discount > 0 && (
@@ -327,11 +321,11 @@ export function AdminInvoices() {
 
               {/* Adjustments history if any */}
               {viewInvoice.Adjustments && viewInvoice.Adjustments.length > 0 && (
-                <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-2">
+                <div className="p-3.5 rounded-panel bg-neutral-50 dark:bg-neutral-800/60 border border-edge space-y-2">
                   <div className="text-xs font-bold text-neutral-500 uppercase">Post-Billing Adjustments</div>
                   {viewInvoice.Adjustments.map(adj => (
                     <div key={adj.ID} className="flex justify-between text-xs">
-                      <span className="text-neutral-600 dark:text-neutral-400">{adj.Reason}</span>
+                      <span className="text-muted">{adj.Reason}</span>
                       <span className={`font-mono font-semibold ${adj.Amount < 0 ? 'text-red-500' : 'text-emerald-500'}`}>
                         {adj.Amount > 0 ? `+ ₹${adj.Amount}` : `- ₹${Math.abs(adj.Amount)}`}
                       </span>
@@ -342,9 +336,9 @@ export function AdminInvoices() {
 
               {/* Payment Details if Paid */}
               {viewInvoice.Payment && (
-                <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700">
+                <div className="p-3.5 rounded-panel bg-neutral-50 dark:bg-neutral-800/60 border border-edge">
                   <div className="text-xs font-bold text-neutral-500 uppercase mb-1">Receipt Transaction Info</div>
-                  <div className="text-xs text-neutral-700 dark:text-neutral-300">
+                  <div className="text-xs text-muted">
                     Method: <strong className="uppercase">{viewInvoice.Payment.Method}</strong> | TXN: <code className="font-mono">{viewInvoice.Payment.Transaction_ID}</code>
                   </div>
                   <div className="text-xs text-neutral-500 mt-0.5">
@@ -353,7 +347,7 @@ export function AdminInvoices() {
                 </div>
               )}
 
-              <div className="flex justify-between items-center pt-3 border-t border-neutral-200 dark:border-neutral-800">
+              <div className="flex justify-between items-center pt-3 border-t border-edge">
                 <Button
                   variant="secondary"
                   size="sm"
@@ -377,7 +371,7 @@ export function AdminInvoices() {
           title={`Record Payment for Invoice #${payingInvoice?.Invoice_Number}`}
         >
           <form onSubmit={handlePaySubmit} className="space-y-4">
-            <p className="text-sm text-neutral-600 dark:text-neutral-300">
+            <p className="text-sm text-muted">
               Record a counter payment collected in cash or swipe terminal for total amount <strong className="text-teal-800 dark:text-teal-300">₹{payingInvoice?.Total_Amount?.toLocaleString('en-IN')}</strong>.
             </p>
 
@@ -400,7 +394,7 @@ export function AdminInvoices() {
               placeholder="e.g. Received at desk from customer"
             />
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="flex justify-end gap-3 pt-3 border-t border-edge">
               <Button type="button" variant="ghost" onClick={() => setPayModalOpen(false)}>
                 Cancel
               </Button>
@@ -418,7 +412,7 @@ export function AdminInvoices() {
           title={`Record Adjustment on Invoice #${adjInvoice?.Invoice_Number}`}
         >
           <form onSubmit={handleAdjSubmit} className="space-y-4">
-            <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-800 dark:text-amber-200">
+            <div className="p-3 rounded-panel bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-800 dark:text-amber-200">
               <ShieldCheck className="w-4 h-4 inline mr-1" />
               <strong>Audit Rule:</strong> Settled invoices cannot be modified or deleted directly. Official adjustments ensure complete tax audit trails.
             </div>
@@ -441,7 +435,7 @@ export function AdminInvoices() {
               placeholder="-250.00"
             />
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="flex justify-end gap-3 pt-3 border-t border-edge">
               <Button type="button" variant="ghost" onClick={() => setAdjModalOpen(false)}>
                 Cancel
               </Button>

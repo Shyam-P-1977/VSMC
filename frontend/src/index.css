@@ -3,50 +3,123 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  :root {
+    color-scheme: light;
+    --brand-deep: 4 64 63;
+    --brand-medium: 6 95 91;
+    --brand-light: 216 240 238;
+    --signal: 255 214 10;
+    --signal-hover: 234 193 0;
+    --ink: 15 27 27;
+
+    --surface-base: 246 248 247;
+    --surface-raised: 255 255 255;
+    --surface-overlay: 255 255 255;
+    --surface-muted: 232 239 237;
+    --text-main: 20 35 33;
+    --text-muted: 68 87 82;
+    --text-subtle: 83 102 98;
+    --border: 214 225 221;
+    --border-strong: 122 145 138;
+    --accent: 6 95 91;
+    --on-accent: 255 255 255;
+    --focus: 0 113 105;
+
+    --pending: 113 69 0; --pending-bg: 254 242 206;
+    --accepted: 15 89 82; --accepted-bg: 225 245 240;
+    --assigned: 34 72 144; --assigned-bg: 235 242 255;
+    --in-progress: 0 93 106; --in-progress-bg: 223 246 249;
+    --awaiting-parts: 143 57 14; --awaiting-parts-bg: 255 239 221;
+    --completed: 26 94 60; --completed-bg: 228 246 234;
+    --cancelled: 68 83 90; --cancelled-bg: 234 240 241;
+    --rejected: 148 34 55; --rejected-bg: 255 234 237;
+    --danger: 162 38 62;
+    --on-danger: 255 255 255;
+
+    --radius-control: .625rem;
+    --radius-panel: .875rem;
+    --radius-overlay: 1.125rem;
+    --shadow-panel: 0 1px 2px rgb(15 27 27 / .05), 0 6px 20px rgb(15 27 27 / .04);
+    --shadow-overlay: 0 16px 60px rgb(15 27 27 / .21);
+    --space-1: .25rem;
+    --space-2: .5rem;
+    --space-3: .75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-page: clamp(1rem, 3vw, 2.5rem);
+    --z-sticky: 20;
+    --z-popover: 30;
+    --z-assistant: 35;
+    --z-dialog: 50;
+    --z-toast: 60;
+    --type-caption: clamp(.75rem, .73rem + .10vw, .8125rem);
+    --type-body: clamp(.875rem, .85rem + .14vw, .975rem);
+    --type-title: clamp(1.625rem, 1.35rem + 1.2vw, 2.35rem);
+    --type-display: clamp(3rem, 2rem + 4.25vw, 6rem);
   }
-  
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.01em;
+
+  .dark {
+    color-scheme: dark;
+    --surface-base: 15 22 22;
+    --surface-raised: 22 32 32;
+    --surface-overlay: 27 40 39;
+    --surface-muted: 33 47 46;
+    --text-main: 236 246 242;
+    --text-muted: 181 204 198;
+    --text-subtle: 156 182 176;
+    --border: 53 70 67;
+    --border-strong: 114 144 137;
+    --accent: 123 219 197;
+    --on-accent: 14 34 31;
+    --focus: 128 231 205;
+
+    --pending: 248 213 142; --pending-bg: 63 48 21;
+    --accepted: 150 232 213; --accepted-bg: 28 64 56;
+    --assigned: 176 202 254; --assigned-bg: 32 50 80;
+    --in-progress: 153 226 237; --in-progress-bg: 25 59 66;
+    --awaiting-parts: 255 198 146; --awaiting-parts-bg: 68 43 27;
+    --completed: 151 229 182; --completed-bg: 30 61 45;
+    --cancelled: 198 213 216; --cancelled-bg: 43 56 58;
+    --rejected: 255 171 187; --rejected-bg: 68 33 44;
+    --danger: 239 133 155;
+    --on-danger: 52 16 28;
+    --shadow-panel: 0 1px 2px rgb(0 0 0 / .24), 0 6px 20px rgb(0 0 0 / .12);
+    --shadow-overlay: 0 16px 60px rgb(0 0 0 / .46);
   }
 
-  .font-display {
-    font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.01em;
-    text-transform: none;
+  html { @apply bg-surface-base font-sans text-content; }
+  h1, h2, h3, h4, h5, h6 { letter-spacing: -.025em; }
+  :focus-visible { outline: 2px solid rgb(var(--focus)); outline-offset: 3px; }
+  ::selection { background: rgb(var(--signal)); color: rgb(var(--ink)); }
+}
+
+@layer components {
+  .ui-control {
+    @apply min-h-11 w-full rounded-control border border-edge-strong bg-surface-raised px-3 text-sm text-content transition-colors placeholder:text-subtle disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .ui-control[aria-invalid="true"] { @apply border-danger; }
+  .ui-panel { @apply rounded-panel border border-edge bg-surface-raised shadow-panel; }
+  .ui-dialog { @apply border border-edge bg-surface-overlay text-content shadow-overlay; }
+  .ui-dialog::backdrop { background: rgb(11 23 23 / .66); }
+  html:has(.ui-dialog[open]) { overflow: hidden; }
+  .squiggle-accent {
+    background-image: radial-gradient(circle at 50% 50%, rgb(var(--signal)) 2px, transparent 2px);
+    background-size: 16px 16px;
   }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #B2E2DE;
-  border-radius: 9999px;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #065F5B;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #065F5B;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
 }
 
-/* High contrast selection */
-::selection {
-  background-color: #FFD60A;
-  color: #0F1B1B;
-}
-
-/* Yellow squiggles and accent decoration helpers */
-.squiggle-accent {
-  background-image: radial-gradient(circle at 50% 50%, #FFD60A 2px, transparent 2px);
-  background-size: 16px 16px;
+@media print {
+  .ui-dialog { position: static; max-height: none; overflow: visible; color: #000; background: #fff; border: 0; box-shadow: none; }
+  .ui-dialog::backdrop { background: transparent; }
 }

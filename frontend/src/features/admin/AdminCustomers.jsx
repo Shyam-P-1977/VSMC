@@ -1,9 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import {
-  Users, UserPlus, Search, Phone, Mail, MapPin,
-  Car, Calendar, Edit2, ShieldAlert, CheckCircle2, XCircle
-} from 'lucide-react';
+import { Users, UserPlus, Search, Phone, Mail, Car, Edit2 } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
 import {
   Card, Button, Badge, Modal, Input, Textarea,
@@ -139,7 +136,7 @@ export function AdminCustomers() {
               placeholder="Search by name, email, or phone..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
+              className="w-full pl-10 pr-4 py-2 bg-surface-raised border border-edge rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
             />
           </div>
 
@@ -152,20 +149,20 @@ export function AdminCustomers() {
         {/* Customer Directory Table */}
         {loading ? (
           <div className="space-y-3">
-            {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-16 rounded-2xl" />)}
+            {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-16 rounded-panel" />)}
           </div>
         ) : customers.length === 0 ? (
           <Card className="text-center py-12">
             <Users className="w-12 h-12 text-neutral-300 dark:text-neutral-700 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-neutral-800 dark:text-white">No Customers Found</h3>
+            <h3 className="text-lg font-bold text-content">No Customers Found</h3>
             <p className="text-sm text-neutral-500 mt-1">Try adjusting your search criteria or register a new client.</p>
           </Card>
         ) : (
-          <div className="bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+          <div className="bg-surface-raised rounded-panel border border-edge shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                  <tr className="border-b border-edge bg-neutral-50/50 dark:bg-neutral-800/40 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                     <th className="py-3.5 px-4">Client Name</th>
                     <th className="py-3.5 px-4">Contact Info</th>
                     <th className="py-3.5 px-4">Address</th>
@@ -178,18 +175,18 @@ export function AdminCustomers() {
                   {customers.map(c => (
                     <tr key={c.User_ID} className="hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40 transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-neutral-900 dark:text-white">{c.Name}</div>
+                        <div className="font-bold text-content">{c.Name}</div>
                         <div className="text-xs text-neutral-500 font-mono">UID #{c.User_ID}</div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-1.5 text-xs text-neutral-700 dark:text-neutral-300">
+                        <div className="flex items-center gap-1.5 text-xs text-muted">
                           <Mail className="w-3.5 h-3.5 text-teal-600" /> {c.Email}
                         </div>
                         <div className="flex items-center gap-1.5 text-xs text-neutral-500 mt-1">
                           <Phone className="w-3.5 h-3.5 text-teal-600" /> {c.Contact}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-neutral-600 dark:text-neutral-400 max-w-xs truncate">
+                      <td className="py-3.5 px-4 text-xs text-muted max-w-xs truncate">
                         {c.Address || 'No address specified'}
                       </td>
                       <td className="py-3.5 px-4">
@@ -286,11 +283,11 @@ export function AdminCustomers() {
               rows={3}
             />
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="flex justify-end gap-3 pt-3 border-t border-edge">
               <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" loading={saving}>
+              <Button type="submit" variant="primary" isLoading={saving}>
                 {isEditing ? 'Save Changes' : 'Create Customer'}
               </Button>
             </div>
@@ -313,11 +310,11 @@ export function AdminCustomers() {
                 {viewCustomer.Vehicles.map(veh => (
                   <div
                     key={veh.Vehicle_ID}
-                    className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800/40 flex items-center justify-between"
+                    className="p-3.5 rounded-panel border border-edge bg-neutral-50/50 dark:bg-neutral-800/40 flex items-center justify-between"
                   >
                     <div>
                       <NumberPlate plateNumber={veh.Registration_Number} size="sm" />
-                      <div className="text-sm font-bold text-neutral-900 dark:text-white mt-1.5">
+                      <div className="text-sm font-bold text-content mt-1.5">
                         {veh.Make} {veh.Model} ({veh.Year})
                       </div>
                       <div className="text-xs text-neutral-500">
@@ -329,7 +326,7 @@ export function AdminCustomers() {
                 ))}
               </div>
             )}
-            <div className="flex justify-end pt-3 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="flex justify-end pt-3 border-t border-edge">
               <Button variant="secondary" onClick={() => setViewCustomer(null)}>
                 Close
               </Button>

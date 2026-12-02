@@ -4,6 +4,16 @@ A production-grade, full-stack **Vehicle Service Center Management System (VSCMS
 
 ---
 
+## Hosted deployment
+
+Vercel builds the `frontend` directory with Vite. Set `VITE_API_URL` to the public Render API URL including `/api` in the Vercel project's production environment. Set `CORS_ORIGINS` on Render to the Vercel site's exact origin.
+
+The root `render.yaml` provisions a free Flask service and a free PostgreSQL database in Singapore. The web service uses the database's private connection and stores booking photo bytes there so photos survive restarts. Local development uses MySQL. The hosted database starts with the standard service catalog and an empty workshop directory. Register the first real workshop from the public registration page. The local demonstration seed is intended for development only.
+
+The platform supervisor uses the email in `PLATFORM_ADMIN_EMAIL` and the initial password generated in the Render web service's `PLATFORM_ADMIN_PASSWORD` environment variable. Render generates separate session and JWT secrets. On this plan the API can sleep after inactivity and the free PostgreSQL instance expires after 30 days. Export any records you need before expiry.
+
+The map uses OpenStreetMap with Leaflet by default. To enable Google Maps, set `VITE_GOOGLE_MAPS_API_KEY` and optionally `VITE_GOOGLE_MAP_ID` in Vercel and rebuild. Enable the Maps JavaScript API and restrict the browser key to the site's production domain.
+
 ## 🌟 Key Features
 
 ### 👤 Customer Experience
@@ -44,7 +54,7 @@ A production-grade, full-stack **Vehicle Service Center Management System (VSCMS
 |---|---|
 | **Frontend** | React 19 (Vite), Plain JavaScript (No TypeScript), React Router v6, Tailwind CSS, Framer Motion, Recharts, Lucide React, React Hot Toast, Axios |
 | **Backend** | Python Flask (Blueprint Architecture), Flask-SQLAlchemy, Flask-CORS, PyJWT (HMAC-SHA256), Passlib (Bcrypt) |
-| **Database** | SQLite3 (`vscms.db`, single file with `PRAGMA foreign_keys=ON`) |
+| **Database** | MySQL 8 with Flask-SQLAlchemy and PyMySQL |
 | **Tests** | Pytest with 11 core business logic test suites |
 
 ---
@@ -64,11 +74,20 @@ The application follows the design theme detailed in [`frontend/DESIGN.md`](fron
 
 ### 1️⃣ Prerequisites
 - **Python 3.10+** (Python 3.12 / 3.14 tested)
-- **Node.js 18+** & **npm**
+- **Node.js 20.19+ or 22.12+** & **npm**
+- **MySQL 8** running locally or reachable over the network
 
 ---
 
 ### 2️⃣ Backend Setup
+
+Create an empty database and a dedicated application user in MySQL. Run the following as a MySQL administrator, replacing the example password.
+
+```sql
+CREATE DATABASE vscms CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs;
+CREATE USER 'vscms'@'localhost' IDENTIFIED BY 'replace-this-password';
+GRANT ALL PRIVILEGES ON vscms.* TO 'vscms'@'localhost';
+```
 
 ```powershell
 # Navigate to backend directory
@@ -81,8 +100,8 @@ venv\Scripts\activate
 # Install dependencies
 pip install -r requirements.txt
 
-# Seed initial database records (Safe & Idempotent)
-python seed.py
+# Set DATABASE_URL in .env with the MySQL user's password, host, port, and database
+Copy-Item .env.example .env
 
 # Launch Flask development server
 python app.py
@@ -90,7 +109,9 @@ python app.py
 
 - **Backend Base URL:** `http://127.0.0.1:5000`
 - **Health Check:** `http://127.0.0.1:5000/api/health`
-- **Database File:** `backend/vscms.db` (created automatically on startup)
+- The backend loads `backend/.env`, creates missing tables in the configured MySQL database on startup, and uses an existing `DATABASE_URL` environment variable in preference to the file. URL-encode password characters such as `@`, `:`, and `/`.
+- For a fresh demo database, run `python seed.py` before starting the backend. The seed creates demo accounts and sample data.
+- To carry over an existing database, stop the app and run `python migrate_sqlite_to_mysql.py` before seeding or starting the backend. It reads `backend/vscms.db` by default and also accepts a source path. Use an empty MySQL database and an SQLite file with the current schema. The copy preserves primary keys and leaves the source unchanged. Keep the existing `backend/uploads/` folder for attachments.
 
 ---
 
@@ -114,12 +135,14 @@ npm run dev
 
 ### 4️⃣ Automated Tests
 
-Execute the comprehensive business logic test suite covering all 11 critical domain rules:
+Run the backend business logic, tenant isolation, and inventory tests:
 
 ```powershell
 cd c:\Users\saksh\Desktop\VSMS\backend
-pytest -v
+python -m pytest -v --ignore=tests/test_selenium.py
 ```
+
+The backend tests default to an isolated in-memory SQLite database. To run the same tests against MySQL, create and grant access to an empty database whose name ends in `_test`, set `MYSQL_TEST_DATABASE_URL` to its connection URL, and run the command above. The test suite creates and drops the schema between tests.
 
 **Verified Test Coverage:**
 1. `test_duplicate_vehicle_registration_rejected` — Vehicle registration numbers unique across all customers.

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { Car, Plus, History, Edit, Trash2, Calendar, ShieldCheck } from 'lucide-react';
+import { Car, Plus, History, Edit } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
 import {
   Card, Button, Input, Select, Modal, NumberPlate,
@@ -121,10 +121,10 @@ export function MyVehicles() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+            <h3 className="text-xl font-display uppercase tracking-wide font-black text-content">
               Registered Garage Fleet ({vehicles.length})
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-muted">
               Unique license plate registrations across all garage work orders
             </p>
           </div>
@@ -137,7 +137,7 @@ export function MyVehicles() {
         {/* Vehicles Grid */}
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map(i => <Skeleton key={i} className="h-48 rounded-3xl" />)}
+            {[1, 2, 3].map(i => <Skeleton key={i} className="h-48 rounded-panel" />)}
           </div>
         ) : vehicles.length === 0 ? (
           <EmptyState
@@ -153,33 +153,33 @@ export function MyVehicles() {
               <Card
                 key={v.Vehicle_ID}
                 hoverEffect
-                className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-soft flex flex-col justify-between"
+                className="bg-surface-raised border border-edge p-6 rounded-panel shadow-soft flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-4">
                     <NumberPlate registrationNumber={v.Registration_Number} size="md" />
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 dark:bg-teal-950/80 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-800">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 dark:bg-teal-950/80 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-800">
                       {v.Fuel_Type}
                     </span>
                   </div>
 
-                  <h4 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+                  <h4 className="text-xl font-display uppercase tracking-wide font-black text-content">
                     {v.Make} {v.Model}
                   </h4>
 
-                  <div className="grid grid-cols-2 gap-2 mt-4 text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                  <div className="grid grid-cols-2 gap-2 mt-4 text-xs text-muted bg-slate-50 dark:bg-slate-800/50 p-3 rounded-panel border border-edge">
                     <div>
-                      <span className="text-[10px] text-slate-400 block uppercase font-bold">Year</span>
-                      <span className="font-semibold text-slate-900 dark:text-white">{v.Year}</span>
+                      <span className="text-xs text-slate-400 block uppercase font-bold">Year</span>
+                      <span className="font-semibold text-content">{v.Year}</span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block uppercase font-bold">Color</span>
-                      <span className="font-semibold text-slate-900 dark:text-white">{v.Color}</span>
+                      <span className="text-xs text-slate-400 block uppercase font-bold">Color</span>
+                      <span className="font-semibold text-content">{v.Color}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-6 border-t border-slate-100 dark:border-slate-800 mt-6">
+                <div className="flex items-center justify-between pt-6 border-t border-edge mt-6">
                   <button
                     onClick={() => handleOpenHistory(v)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-yellow-signal hover:underline"
@@ -268,7 +268,7 @@ export function MyVehicles() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-edge">
             <Button
               variant="outline"
               onClick={() => { setIsAddModalOpen(false); setIsEditModalOpen(false); }}
@@ -296,8 +296,8 @@ export function MyVehicles() {
       >
         {historyLoading ? (
           <div className="space-y-3 py-6">
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
+            <Skeleton className="h-16 w-full rounded-panel" />
+            <Skeleton className="h-16 w-full rounded-panel" />
           </div>
         ) : vehicleHistory.length === 0 ? (
           <div className="text-center py-10 text-slate-400">
@@ -308,11 +308,11 @@ export function MyVehicles() {
             {vehicleHistory.map((req) => (
               <div
                 key={req.Request_ID}
-                className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-4 rounded-panel border border-edge bg-slate-50 dark:bg-slate-850 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                    <span className="font-mono text-xs font-bold text-content">
                       Work Order #{req.Request_ID}
                     </span>
                     <StatusBadge status={req.Status} />
@@ -321,14 +321,14 @@ export function MyVehicles() {
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-600 dark:text-slate-300 font-medium line-clamp-2">
+                  <p className="text-xs text-muted font-medium line-clamp-2">
                     {req.Problem_Description || "Routine periodic service"}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0">
                   {req.Invoice_Total ? (
-                    <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
+                    <span className="font-mono font-bold text-sm text-content">
                       ₹{req.Invoice_Total.toLocaleString('en-IN')}
                     </span>
                   ) : null}

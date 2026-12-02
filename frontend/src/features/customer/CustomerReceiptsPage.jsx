@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { FileText, Download, Printer, Eye, CheckCircle2, Building2 } from 'lucide-react';
+import { FileText, Download, Eye } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
-import { Card, Button, Badge, EmptyState, Skeleton, NumberPlate } from '../../shared/ui';
+import { Card, Button, EmptyState, Skeleton } from '../../shared/ui';
 import { paymentApi } from '../../api';
 import { DetailedReceiptModal } from './DetailedReceiptModal';
 
@@ -59,10 +59,10 @@ export function CustomerReceiptsPage() {
 
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+            <h3 className="text-xl font-display uppercase tracking-wide font-black text-content">
               Settled Invoices & Receipts ({receipts.length})
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-muted">
               Download tax compliant PDF receipts or view itemized breakdowns
             </p>
           </div>
@@ -70,7 +70,7 @@ export function CustomerReceiptsPage() {
 
         {loading ? (
           <div className="space-y-4">
-            {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 rounded-3xl" />)}
+            {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 rounded-panel" />)}
           </div>
         ) : receipts.length === 0 ? (
           <EmptyState
@@ -85,14 +85,14 @@ export function CustomerReceiptsPage() {
               return (
                 <Card
                   key={paymentId}
-                  className="p-5 md:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-soft hover:shadow-md transition"
+                  className="p-5 md:p-6 bg-surface-raised border border-edge rounded-panel flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-soft hover:shadow-md transition"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                      <span className="font-mono text-sm font-bold text-content">
                         {r.receipt_number || `REC-${r.transaction_id?.slice(-8) || paymentId}`}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold uppercase">
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold uppercase">
                         PAID
                       </span>
                       <span className="text-xs text-slate-400 font-mono">
@@ -100,7 +100,7 @@ export function CustomerReceiptsPage() {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
                       <span className="font-semibold">{r.center?.name || 'Authorized Center'}</span>
                       <span>•</span>
                       <span>Vehicle: <strong>{r.vehicle?.plate || 'MH 12'}</strong> ({r.vehicle?.make} {r.vehicle?.model})</span>
@@ -111,7 +111,7 @@ export function CustomerReceiptsPage() {
 
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="text-right pr-2">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Amount Settled</span>
+                      <span className="text-xs uppercase font-bold text-slate-400 block">Amount Settled</span>
                       <span className="font-mono text-lg font-black text-teal-800 dark:text-yellow-signal">
                         ₹{Number(r.amount_paid).toFixed(2)}
                       </span>

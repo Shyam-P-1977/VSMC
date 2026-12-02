@@ -1,276 +1,72 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Wrench, Menu, X, ArrowRight, ShieldCheck, Phone, MapPin, Clock } from 'lucide-react';
-import { Button, ThemeToggle, Squiggle } from '../../shared/ui';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Clock, MapPin, Menu, Phone } from 'lucide-react';
+import { Drawer, IconButton, ThemeToggle } from '../../shared/ui';
 import { useAuth } from '../context/AuthContext';
+import { dashboardPath, publicLinks } from '../navigation';
+import { Brand } from './Brand';
+
+const portals = [
+  { label: 'Customer Portal', to: '/login?tab=customer' },
+  { label: 'Mechanic Workbench', to: '/login?tab=mechanic' },
+  { label: 'Administrative Suite', to: '/login?tab=admin' },
+  { label: 'Register a workshop', to: '/register?tab=center' },
+];
+
+function PublicLinks({ onClick }) {
+  return publicLinks.map(({ label, href }) => <a key={href} className="flex min-h-11 items-center rounded-control px-2 text-sm font-semibold text-muted hover:text-content" href={href} onClick={onClick}>{label}</a>);
+}
+
+function PublicActions({ authenticated, role, onClick }) {
+  const primaryClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-yellow-signal px-4 text-sm font-bold text-ink hover:bg-yellow-hover';
+  return authenticated
+    ? <Link to={dashboardPath(role)} onClick={onClick} className={primaryClass}>Go to Dashboard <ArrowRight aria-hidden className="size-4" /></Link>
+    : <><Link to="/login" onClick={onClick} className="flex min-h-11 items-center rounded-control px-2 text-sm font-semibold text-content hover:text-accent">Login</Link>
+      <Link to="/register" onClick={onClick} className="flex min-h-11 items-center rounded-control px-2 text-sm font-semibold text-content hover:text-accent">Register</Link>
+      <Link to="/login?tab=customer" onClick={onClick} className={primaryClass}>Book a Service <ArrowRight aria-hidden className="size-4" /></Link></>;
+}
+
+function Footer() {
+  return <footer className="bg-ink text-white">
+    <div className="mx-auto grid max-w-7xl gap-8 px-page-gutter py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
+      <section><Brand inverse /><p className="mt-3 max-w-xs text-sm leading-6 text-teal-100/80">Find a service center, follow the work on your vehicle, and keep every invoice and receipt in one place.</p></section>
+      <section><h2 className="mb-2 text-sm font-bold">Portals</h2><ul>{portals.map(({ label, to }) => <li key={to}><Link to={to} className="flex min-h-11 items-center rounded-control text-sm text-teal-100/80 hover:text-yellow-signal">{label}</Link></li>)}</ul></section>
+      <section><h2 className="mb-4 text-sm font-bold">Workshop information</h2>
+        <ul className="space-y-4 text-sm leading-6 text-teal-100/80">
+          <li className="flex gap-2"><Clock aria-hidden className="mt-1 size-4 shrink-0 text-yellow-signal" />Mon–Sat, 9 am–6 pm</li>
+          <li className="flex gap-2"><Phone aria-hidden className="mt-1 size-4 shrink-0 text-yellow-signal" /><span>1800-200-VSCMS</span></li>
+          <li className="flex gap-2"><MapPin aria-hidden className="mt-1 size-4 shrink-0 text-yellow-signal" /><a href="#locations" className="underline-offset-4 hover:underline">Find a workshop near you</a></li>
+        </ul>
+      </section>
+    </div>
+    <div className="border-t border-white/15"><p className="mx-auto max-w-7xl px-page-gutter py-4 text-xs text-teal-100/80">© VSCMS. All rights reserved.</p></div>
+  </footer>;
+}
 
 export function LandingLayout({ children }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isAuthenticated } = useAuth();
-  const navigate = useNavigate();
-
-  const getDashboardPath = () => {
-    if (!user) return '/login';
-    if (user.Role === 'admin') return '/admin';
-    if (user.Role === 'mechanic') return '/mechanic';
-    return '/dashboard';
-  };
-
-  return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#022828] text-[#0F1B1B] dark:text-[#E2E8F0] selection:bg-yellow-signal selection:text-ink">
-      {/* 1. STICKY NAV */}
-      <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#043433]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-11 h-11 rounded-2xl bg-teal-900 dark:bg-yellow-signal flex items-center justify-center text-yellow-signal dark:text-ink shadow-md group-hover:scale-105 transition-transform">
-              <Wrench className="w-6 h-6" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-display text-2xl tracking-wider leading-none text-teal-950 dark:text-white font-black">
-                VSCMS<span className="text-yellow-signal">.</span>
-              </span>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-teal-700 dark:text-teal-300">
-                Precision Auto Care
-              </span>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8">
-            <a href="#services" className="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-700 dark:hover:text-yellow-signal transition">
-              Services
-            </a>
-            <a href="#benefits" className="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-700 dark:hover:text-yellow-signal transition">
-              Why Us
-            </a>
-            <a href="#how-it-works" className="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-700 dark:hover:text-yellow-signal transition">
-              How It Works
-            </a>
-          </nav>
-
-          {/* Action CTAs */}
-          <div className="hidden md:flex items-center gap-3">
-            <ThemeToggle />
-
-            {isAuthenticated ? (
-              <Button
-                variant="primary"
-                onClick={() => navigate(getDashboardPath())}
-                icon={ArrowRight}
-              >
-                Go to Dashboard
-              </Button>
-            ) : (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={() => navigate('/login')}
-                >
-                  Login
-                </Button>
-                <Button
-                  variant="outline"
-                  className="bg-yellow-signal/15 dark:bg-yellow-signal/10 hover:bg-yellow-signal/25 text-teal-900 dark:text-yellow-signal border-yellow-signal/40 font-bold"
-                  onClick={() => navigate('/register')}
-                >
-                  Register
-                </Button>
-                <Button
-                  variant="primary"
-                  onClick={() => navigate('/login?tab=customer')}
-                >
-                  Book a Service
-                </Button>
-              </>
-            )}
-          </div>
-
-          {/* Mobile menu toggle */}
-          <div className="flex md:hidden items-center gap-2">
-            <ThemeToggle />
-            <button
-              onClick={() => setMobileMenuOpen(prev => !prev)}
-              className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Dropdown Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-white dark:bg-[#043433] border-b border-slate-200 dark:border-slate-800 p-6 flex flex-col gap-4 shadow-xl">
-            <a
-              href="#services"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-base font-semibold py-1 text-slate-800 dark:text-white"
-            >
-              Services
-            </a>
-            <a
-              href="#benefits"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-base font-semibold py-1 text-slate-800 dark:text-white"
-            >
-              Why Us
-            </a>
-            <a
-              href="#how-it-works"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-base font-semibold py-1 text-slate-800 dark:text-white"
-            >
-              How It Works
-            </a>
-
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col gap-3">
-              {isAuthenticated ? (
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    navigate(getDashboardPath());
-                  }}
-                  className="w-full"
-                >
-                  My Dashboard
-                </Button>
-              ) : (
-                <>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      navigate('/login');
-                    }}
-                    className="w-full"
-                  >
-                    Login
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      navigate('/register');
-                    }}
-                    className="w-full bg-yellow-signal/15 dark:bg-yellow-signal/10 text-teal-900 dark:text-yellow-signal border-yellow-signal/40 font-bold"
-                  >
-                    Register
-                  </Button>
-                  <Button
-                    variant="primary"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      navigate('/login?tab=customer');
-                    }}
-                    className="w-full"
-                  >
-                    Book a Service
-                  </Button>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* Page Content */}
-      <main className="flex-1">
-        {children}
-      </main>
-
-      {/* 10. DARK FOOTER (#0A0F0F) */}
-      <footer className="bg-[#0A0F0F] text-slate-300 pt-16 pb-12 border-t border-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-slate-800/80">
-            {/* Brand column */}
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-yellow-signal flex items-center justify-center text-ink font-bold">
-                  <Wrench className="w-5 h-5" />
-                </div>
-                <span className="font-display text-2xl tracking-wider text-white font-black">
-                  VSCMS<span className="text-yellow-signal">.</span>
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-                Engineered vehicle diagnostics, OEM genuine spare parts, and certified technician care. Experience effortless car maintenance with transparent pricing.
-              </p>
-              <div className="flex items-center gap-2 text-xs font-semibold text-yellow-signal">
-                <ShieldCheck className="w-4 h-4" />
-                <span>ISO 9001:2026 Certified Center</span>
-              </div>
-            </div>
-
-            {/* Quick Links */}
-            <div className="flex flex-col gap-3">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-white">
-                Quick Navigation
-              </h4>
-              <Link to="/login?tab=customer" className="text-xs text-slate-400 hover:text-yellow-signal transition">
-                Book a Service
-              </Link>
-              <Link to="/login" className="text-xs text-slate-400 hover:text-yellow-signal transition">
-                Customer Portal
-              </Link>
-              <Link to="/login?tab=mechanic" className="text-xs text-slate-400 hover:text-yellow-signal transition">
-                Mechanic Workbench
-              </Link>
-              <Link to="/login?tab=admin" className="text-xs text-slate-400 hover:text-yellow-signal transition">
-                Administrative Suite
-              </Link>
-            </div>
-
-            {/* Operating Hours */}
-            <div className="flex flex-col gap-3">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-white">
-                Service Center Hours
-              </h4>
-              <div className="flex items-start gap-2 text-xs text-slate-400">
-                <Clock className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-slate-200">Mon - Sat: 09:00 AM - 06:00 PM</p>
-                  <p className="text-[11px] text-slate-500">Sunday: Emergency Breakdown Only</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2 text-xs text-slate-400 mt-2">
-                <Phone className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-slate-200">Toll-Free 24x7 Support</p>
-                  <p className="text-yellow-signal font-mono">1800-200-VSCMS</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Doorstep Service */}
-            <div className="flex flex-col gap-3">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-white">
-                Doorstep Delivery
-              </h4>
-              <div className="flex items-start gap-2 text-xs text-slate-400">
-                <MapPin className="w-4 h-4 text-yellow-signal shrink-0 mt-0.5" />
-                <p>
-                  Convenient doorstep vehicle pick-up and contactless return delivery available across all service bookings.
-                </p>
-              </div>
-              <div className="pt-2">
-                <Squiggle className="w-24 text-yellow-signal/60" />
-              </div>
-            </div>
-          </div>
-
-          {/* Copyright & Disclaimer */}
-          <div className="pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-            <p>© {new Date().getFullYear()} VSCMS. All rights reserved.</p>
-            <p className="flex items-center gap-4">
-              <span>Deep Teal + Signal Yellow Design System</span>
-              <span>•</span>
-              <span>Fully Responsive</span>
-            </p>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    function update() { setScrolled(window.scrollY > 8); }
+    window.addEventListener('scroll', update, { passive: true });
+    queueMicrotask(update);
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+  return <div data-testid="landing-shell" className="min-h-dvh bg-surface-raised text-content">
+    <a href="#public-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-toast focus:rounded-control focus:bg-surface-raised focus:p-3">Skip to content</a>
+    <header className={`sticky top-0 z-sticky border-b border-edge ${scrolled ? 'bg-surface-raised/90 backdrop-blur-lg' : 'bg-surface-raised'}`}>
+      <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-3 px-page-gutter">
+        <Brand />
+        <nav aria-label="Public navigation" className="hidden items-center gap-1 lg:flex"><PublicLinks /></nav>
+        <div className="flex shrink-0 items-center gap-1"><ThemeToggle /><div className="hidden items-center gap-1 md:flex"><PublicActions authenticated={isAuthenticated} role={user?.Role} /></div><IconButton icon={Menu} label="Toggle menu" aria-expanded={open} className="lg:hidden" onClick={() => setOpen(true)} /></div>
+      </div>
+    </header>
+    <main id="public-content" tabIndex={-1}>{children}</main>
+    <Footer />
+    <Drawer isOpen={open} onClose={() => setOpen(false)} title="Navigation" testId="public-navigation" width="max-w-xs">
+      <nav aria-label="Public navigation" className="grid gap-1"><PublicLinks onClick={() => setOpen(false)} /></nav>
+      <div className="mt-4 grid gap-1 border-t border-edge pt-4"><PublicActions authenticated={isAuthenticated} role={user?.Role} onClick={() => setOpen(false)} /></div>
+    </Drawer>
+  </div>;
 }

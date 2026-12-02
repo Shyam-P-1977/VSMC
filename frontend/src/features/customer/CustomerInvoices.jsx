@@ -1,15 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
-  FileText, CreditCard, CheckCircle2, AlertCircle, Download,
-  Printer, ArrowRight, ShieldCheck, RefreshCw, X
-} from 'lucide-react';
+import { FileText, CreditCard, CheckCircle2, Printer, ShieldCheck, RefreshCw, X } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
-import {
-  Card, Button, Badge, StatusBadge, Modal,
-  Input, Select, EmptyState, Skeleton
-} from '../../shared/ui';
+import { Card, Button, StatusBadge, Modal, Input, Select, EmptyState, Skeleton } from '../../shared/ui';
 import { billingApi, paymentApi } from '../../api';
 
 export function CustomerInvoices() {
@@ -142,10 +136,10 @@ export function CustomerInvoices() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+            <h3 className="text-xl font-display uppercase tracking-wide font-black text-content">
               Billing Ledger ({invoices.length})
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-muted">
               Standard 18% GST applies to all labour and parts services
             </p>
           </div>
@@ -154,7 +148,7 @@ export function CustomerInvoices() {
         {/* Invoices List */}
         {loading ? (
           <div className="space-y-4">
-            {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 rounded-3xl" />)}
+            {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 rounded-panel" />)}
           </div>
         ) : invoices.length === 0 ? (
           <EmptyState
@@ -168,11 +162,11 @@ export function CustomerInvoices() {
               <Card
                 key={inv.Invoice_ID}
                 hoverEffect
-                className="p-5 md:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-soft"
+                className="p-5 md:p-6 bg-surface-raised border border-edge rounded-panel flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-soft"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                    <span className="font-mono text-sm font-bold text-content">
                       {inv.Invoice_Number}
                     </span>
                     <StatusBadge status={inv.Status} />
@@ -181,7 +175,7 @@ export function CustomerInvoices() {
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                  <p className="text-xs text-muted font-medium">
                     Vehicle: <strong>{inv.Vehicle_Plate}</strong> ({inv.Vehicle_Details})
                   </p>
 
@@ -194,10 +188,10 @@ export function CustomerInvoices() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-4 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-edge">
                   <div className="text-right">
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Amount</span>
-                    <span className="font-mono text-xl font-black text-slate-900 dark:text-white">
+                    <span className="text-xs text-slate-400 uppercase font-bold block">Total Amount</span>
+                    <span className="font-mono text-xl font-black text-content">
                       ₹{inv.Total_Amount.toFixed(2)}
                     </span>
                   </div>
@@ -242,13 +236,13 @@ export function CustomerInvoices() {
         {selectedInvoice && (
           <div className="space-y-6 max-h-[75vh] overflow-y-auto pr-1">
             {/* Header info */}
-            <div className="p-4 rounded-2xl bg-teal-900 text-white flex items-center justify-between">
+            <div className="p-4 rounded-panel bg-teal-900 text-white flex items-center justify-between">
               <div>
                 <p className="text-xs uppercase text-teal-300 font-bold tracking-widest">
                   Vehicle Service Center Management
                 </p>
                 <h4 className="text-lg font-bold font-mono mt-0.5">{selectedInvoice.Invoice_Number}</h4>
-                <p className="text-[11px] text-teal-200">Date: {new Date(selectedInvoice.Created_At).toLocaleDateString()}</p>
+                <p className="text-xs text-teal-200">Date: {new Date(selectedInvoice.Created_At).toLocaleDateString()}</p>
               </div>
               <div className="text-right">
                 <StatusBadge status={selectedInvoice.Status} />
@@ -259,25 +253,25 @@ export function CustomerInvoices() {
             </div>
 
             {/* Customer & Vehicle */}
-            <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 dark:bg-slate-800/60 p-4 rounded-panel border border-edge">
               <div>
-                <span className="text-[10px] text-slate-400 font-bold uppercase block">Billed To</span>
-                <p className="font-bold text-slate-900 dark:text-white mt-1">{selectedInvoice.Customer_Name}</p>
+                <span className="text-xs text-slate-400 font-bold uppercase block">Billed To</span>
+                <p className="font-bold text-content mt-1">{selectedInvoice.Customer_Name}</p>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 font-bold uppercase block">Vehicle</span>
-                <p className="font-bold text-slate-900 dark:text-white mt-1 font-mono">{selectedInvoice.Vehicle_Plate}</p>
-                <p className="text-[11px] text-slate-500">{selectedInvoice.Vehicle_Details}</p>
+                <span className="text-xs text-slate-400 font-bold uppercase block">Vehicle</span>
+                <p className="font-bold text-content mt-1 font-mono">{selectedInvoice.Vehicle_Plate}</p>
+                <p className="text-xs text-slate-500">{selectedInvoice.Vehicle_Details}</p>
               </div>
             </div>
 
             {/* Labour Entries */}
             <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                 Labour Charges
               </span>
-              <table className="w-full text-xs text-left border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
-                <thead className="bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">
+              <table className="w-full text-xs text-left border border-edge rounded-xl overflow-hidden">
+                <thead className="bg-surface-muted font-semibold text-muted">
                   <tr>
                     <th className="p-2.5">Description</th>
                     <th className="p-2.5 text-center">Hours</th>
@@ -304,11 +298,11 @@ export function CustomerInvoices() {
 
             {/* Parts Used */}
             <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                 OEM Replacement Parts
               </span>
-              <table className="w-full text-xs text-left border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
-                <thead className="bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">
+              <table className="w-full text-xs text-left border border-edge rounded-xl overflow-hidden">
+                <thead className="bg-surface-muted font-semibold text-muted">
                   <tr>
                     <th className="p-2.5">Part / SKU</th>
                     <th className="p-2.5 text-center">Qty / Unit</th>
@@ -325,7 +319,7 @@ export function CustomerInvoices() {
                         <td className="p-2.5 font-medium">
                           <div>{p.Part_Name}</div>
                           {p.sku && (
-                            <span className="inline-block text-[10px] font-mono text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
+                            <span className="inline-block text-xs font-mono text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
                               {p.sku}
                             </span>
                           )}
@@ -343,7 +337,7 @@ export function CustomerInvoices() {
             </div>
 
             {/* Calculations Breakdown */}
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 font-mono text-xs">
+            <div className="p-4 rounded-panel bg-slate-50 dark:bg-slate-800/60 border border-edge space-y-2 font-mono text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-500 font-sans">Labour Total:</span>
                 <span>₹{selectedInvoice.Labour_Charge.toFixed(2)}</span>
@@ -366,14 +360,14 @@ export function CustomerInvoices() {
                   <span>-₹{selectedInvoice.Discount.toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white">
+              <div className="flex justify-between pt-2 border-t border-edge text-sm font-bold text-content">
                 <span className="font-sans">Grand Total:</span>
                 <span className="text-yellow-signal">₹{selectedInvoice.Total_Amount.toFixed(2)}</span>
               </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between pt-4 border-t border-edge">
               <Button
                 variant="outline"
                 size="sm"
@@ -422,16 +416,16 @@ export function CustomerInvoices() {
         {selectedInvoice && (
           <div className="space-y-6">
             {/* Amount Banner */}
-            <div className="p-4 rounded-2xl bg-teal-900 text-white flex items-center justify-between">
+            <div className="p-4 rounded-panel bg-teal-900 text-white flex items-center justify-between">
               <div>
-                <p className="text-[11px] text-teal-300 uppercase font-bold tracking-wider">Payable Balance</p>
+                <p className="text-xs text-teal-300 uppercase font-bold tracking-wider">Payable Balance</p>
                 <h4 className="text-2xl font-mono font-black text-yellow-signal">
                   ₹{selectedInvoice.Total_Amount.toFixed(2)}
                 </h4>
               </div>
               <div className="text-right text-xs">
                 <p className="font-mono text-teal-200">{selectedInvoice.Invoice_Number}</p>
-                <p className="text-[11px] text-slate-300 font-mono">{selectedInvoice.Vehicle_Plate}</p>
+                <p className="text-xs text-slate-300 font-mono">{selectedInvoice.Vehicle_Plate}</p>
               </div>
             </div>
 
@@ -447,7 +441,7 @@ export function CustomerInvoices() {
                       className={`py-2.5 rounded-xl text-xs font-bold border transition ${
                         payMethod === m
                           ? 'bg-yellow-signal border-yellow-signal text-ink shadow-sm'
-                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                          : 'bg-surface-muted border-edge text-muted'
                       }`}
                     >
                       {m}
@@ -470,7 +464,7 @@ export function CustomerInvoices() {
                       <button
                         type="button"
                         onClick={() => setUpiId('user@okaxis')}
-                        className="text-[11px] text-teal-600 dark:text-yellow-signal underline"
+                        className="text-xs text-teal-600 dark:text-yellow-signal underline"
                       >
                         Sample Pass (user@okaxis)
                       </button>
@@ -478,7 +472,7 @@ export function CustomerInvoices() {
                       <button
                         type="button"
                         onClick={() => setUpiId('user.fail@paytm')}
-                        className="text-[11px] text-rose-500 underline"
+                        className="text-xs text-rose-500 underline"
                       >
                         Sample Fail (user.fail@paytm)
                       </button>
@@ -516,7 +510,7 @@ export function CustomerInvoices() {
                       <button
                         type="button"
                         onClick={() => setCardNumber('4111 2222 3333 4242')}
-                        className="text-[11px] text-teal-600 dark:text-yellow-signal underline"
+                        className="text-xs text-teal-600 dark:text-yellow-signal underline"
                       >
                         Sample Pass (ends 4242)
                       </button>
@@ -524,7 +518,7 @@ export function CustomerInvoices() {
                       <button
                         type="button"
                         onClick={() => setCardNumber('4111 2222 3333 0000')}
-                        className="text-[11px] text-rose-500 underline"
+                        className="text-xs text-rose-500 underline"
                       >
                         Sample Fail (ends 0000)
                       </button>
@@ -552,7 +546,7 @@ export function CustomerInvoices() {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between pt-4 border-t border-edge">
                   <Button
                     variant="outline"
                     onClick={() => setPayModalOpen(false)}
@@ -574,10 +568,10 @@ export function CustomerInvoices() {
             {paymentState === 'PROCESSING' && (
               <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
                 <div className="w-14 h-14 border-4 border-teal-600 border-t-yellow-signal rounded-full animate-spin" />
-                <h4 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h4 className="text-lg font-bold text-content">
                   Communicating with Gateway...
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
+                <p className="text-xs text-muted max-w-xs">
                   Encrypting credentials and simulating bank authorization response. Please do not refresh.
                 </p>
               </div>
@@ -592,7 +586,7 @@ export function CustomerInvoices() {
                 <h4 className="text-xl font-bold text-rose-600">
                   Transaction Failed
                 </h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm">
+                <p className="text-xs text-muted max-w-sm">
                   {failureReason || "Authorization failed. Your invoice remains Unpaid."}
                 </p>
                 <div className="flex items-center gap-3 pt-2">
@@ -622,7 +616,7 @@ export function CustomerInvoices() {
                 <h4 className="text-xl font-bold text-emerald-600">
                   Payment Approved!
                 </h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm">
+                <p className="text-xs text-muted max-w-sm">
                   Your payment of ₹{selectedInvoice.Total_Amount.toFixed(2)} was successfully captured. Invoice #{selectedInvoice.Invoice_Number} is marked Paid.
                 </p>
                 <div className="flex items-center gap-3 pt-2">
@@ -659,7 +653,7 @@ export function CustomerInvoices() {
       >
         {currentReceipt && (
           <div className="space-y-4 text-xs font-mono">
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="p-4 rounded-panel bg-surface-muted border border-edge space-y-2">
               <div className="flex justify-between">
                 <span className="text-slate-500">Receipt ID:</span>
                 <span className="font-bold">{currentReceipt.receipt_id}</span>
@@ -680,13 +674,13 @@ export function CustomerInvoices() {
                 <span className="text-slate-500">Method:</span>
                 <span>{currentReceipt.payment_method}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-bold">
+              <div className="flex justify-between pt-2 border-t border-edge text-sm font-bold">
                 <span>Amount Paid:</span>
                 <span className="text-emerald-600 font-bold">₹{currentReceipt.amount_paid?.toFixed(2)}</span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between pt-4 border-t border-edge">
               <Button
                 variant="outline"
                 size="sm"

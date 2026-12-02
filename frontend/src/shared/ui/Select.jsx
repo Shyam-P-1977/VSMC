@@ -1,56 +1,20 @@
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { Field, useField } from './Field';
 
-export const Select = forwardRef(({
-  label,
-  error,
-  options = [],
-  children,
-  className = '',
-  containerClassName = '',
-  id,
-  ...props
-}, ref) => {
-  const selectId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
-
+export const Select = forwardRef(function Select({
+  label, error, helperText, options = [], children, className = '', containerClassName, id,
+  'aria-describedby': describedBy, ...props
+}, ref) {
+  const field = useField(id, label, error, helperText, describedBy);
   return (
-    <div className={`flex flex-col gap-1.5 w-full ${containerClassName}`}>
-      {label && (
-        <label
-          htmlFor={selectId}
-          className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
-        >
-          {label}
-        </label>
-      )}
-
+    <Field field={field} label={label} error={error} className={containerClassName}>
       <div className="relative">
-        <select
-          id={selectId}
-          ref={ref}
-          className={`w-full appearance-none rounded-xl border bg-white dark:bg-slate-900/80 px-4 py-2.5 pr-10 text-sm text-slate-900 dark:text-white transition-all focus:outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ${
-            error
-              ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:focus:ring-rose-950'
-              : 'border-slate-300 dark:border-slate-700 focus:border-teal-600 focus:ring-teal-100 dark:focus:ring-teal-950'
-          } ${className}`}
-          {...props}
-        >
-          {options.length > 0
-            ? options.map(opt => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))
-            : children}
+        <select {...field.attrs} {...props} ref={ref} className={`ui-control appearance-none pr-10 ${className}`}>
+          {options.length ? options.map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>) : children}
         </select>
-        <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-          <ChevronDown className="w-4 h-4" />
-        </div>
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
       </div>
-
-      {error && <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{error}</p>}
-    </div>
+    </Field>
   );
 });
-
-Select.displayName = 'Select';

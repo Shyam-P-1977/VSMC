@@ -1,11 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import {
-  Building2, MapPin, Clock, Phone, Mail, FileText,
-  Save, Star, ShieldCheck, CheckCircle2, AlertCircle, Copy, CheckCheck
-} from 'lucide-react';
+import { Building2, Save, Star, Copy, CheckCheck } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
-import { Card, Button, Input, Textarea, Badge } from '../../shared/ui';
+import { Card, Button, Input, Textarea } from '../../shared/ui';
 import { centerApi } from '../../api';
 
 export function AdminCenterProfile() {
@@ -18,6 +15,7 @@ export function AdminCenterProfile() {
     phone: '',
     email: '',
     address: '',
+    latitude: '', longitude: '',
     city: '',
     area: '',
     state: 'Maharashtra',
@@ -48,6 +46,7 @@ export function AdminCenterProfile() {
             center_code: res.center.center_code || 'VSC-PUN-E314',
             phone: res.center.phone || '',
             email: res.center.email || '',
+            latitude: res.center.latitude ?? '', longitude: res.center.longitude ?? '',
             address: res.center.address || '',
             city: res.center.city || '',
             area: res.center.area || '',
@@ -73,7 +72,8 @@ export function AdminCenterProfile() {
     e.preventDefault();
     try {
       setSaving(true);
-      await centerApi.updateCenterProfile(profile);
+      const { latitude, longitude, ...details } = profile;
+      await centerApi.updateCenterProfile({ ...details, ...(latitude !== '' && longitude !== '' ? { latitude: Number(latitude), longitude: Number(longitude) } : {}) });
       toast.success('Service center profile updated successfully!');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to update workshop profile');
@@ -92,15 +92,15 @@ export function AdminCenterProfile() {
           <div className="p-12 text-center text-xs text-slate-400">Loading workshop configuration...</div>
         ) : (
           <form onSubmit={handleSave} className="space-y-6">
-            <Card className="p-6 sm:p-8 space-y-6 bg-white dark:bg-slate-900">
+            <Card className="p-6 sm:p-8 space-y-6 bg-surface-raised">
               {/* Header Status */}
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-between pb-4 border-b border-edge">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-teal-900 text-yellow-signal flex items-center justify-center font-bold text-lg shadow">
+                  <div className="w-12 h-12 rounded-panel bg-teal-900 text-yellow-signal flex items-center justify-center font-bold text-lg shadow">
                     <Building2 className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold font-display uppercase tracking-wide text-slate-900 dark:text-white">
+                    <h3 className="text-xl font-bold font-display uppercase tracking-wide text-content">
                       {profile.name || 'Service Center Profile'}
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -121,22 +121,22 @@ export function AdminCenterProfile() {
               </div>
 
               {/* Service Center Code Credential Card */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-teal-600/30 dark:border-teal-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="p-4 sm:p-5 rounded-panel bg-slate-50 dark:bg-slate-800/60 border border-teal-600/30 dark:border-teal-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-teal-800 dark:text-yellow-signal">
+                    <span className="text-xs font-black uppercase tracking-wider text-teal-800 dark:text-yellow-signal">
                       OFFICIAL SERVICE CENTER CODE
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 font-bold">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 font-bold">
                       Read-only Credential
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                  <p className="text-xs text-muted">
                     Mechanics enter this unique code during signup to join your workshop team and receive job assignments.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2.5 bg-white dark:bg-slate-900 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm shrink-0">
+                <div className="flex items-center gap-2.5 bg-surface-raised px-4 py-2.5 rounded-xl border border-edge shadow-sm shrink-0">
                   <span className="font-mono text-xl font-black text-teal-900 dark:text-yellow-signal tracking-widest select-all">
                     {profile.center_code || 'VSC-PUN-E314'}
                   </span>
@@ -210,6 +210,11 @@ export function AdminCenterProfile() {
                 required
               />
 
+              <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-2 font-bold">Workshop map pin</legend>
+                <p className="text-sm text-muted sm:col-span-2">Use the coordinates of your workshop entrance so drivers can find the right gate.</p>
+                <Input label="Latitude" type="number" min="-90" max="90" step="any" required={profile.longitude !== ''} value={profile.latitude} onChange={e => setProfile({ ...profile, latitude: e.target.value })} />
+                <Input label="Longitude" type="number" min="-180" max="180" step="any" required={profile.latitude !== ''} value={profile.longitude} onChange={e => setProfile({ ...profile, longitude: e.target.value })} />
+              </fieldset>
               {/* Working Hours & Days */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
@@ -234,7 +239,7 @@ export function AdminCenterProfile() {
                 placeholder="Mention certified diagnostic equipment, customer lounge, express bays..."
               />
 
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+              <div className="pt-4 border-t border-edge flex justify-end">
                 <Button
                   type="submit"
                   variant="primary"

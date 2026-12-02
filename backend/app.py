@@ -1,5 +1,8 @@
 import os
 from flask import Flask, jsonify
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.engine import make_url
 from config import Config
 from extensions import db, cors
 
@@ -7,20 +10,31 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
+    database_uri = app.config['SQLALCHEMY_DATABASE_URI']
+    if not database_uri or (not app.testing and make_url(database_uri).drivername not in {'mysql+pymysql', 'postgresql+psycopg'}):
+        raise RuntimeError('Set DATABASE_URL to a MySQL or PostgreSQL connection URL.')
+    if not app.config['SECRET_KEY'] or not app.config['JWT_SECRET_KEY']:
+        raise RuntimeError('Set SECRET_KEY and JWT_SECRET_KEY before starting the API.')
+
     # Initialize extensions
     db.init_app(app)
     cors.init_app(
         app,
-        resources={r"/api/*": {"origins": ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000", "http://127.0.0.1:3000"]}},
+        resources={r"/api/*": {"origins": app.config['CORS_ORIGINS']}},
         supports_credentials=True
     )
 
     # Ensure uploads directory exists
-    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    if not app.config['STORE_ATTACHMENTS_IN_DATABASE']:
+        os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
     # Health check endpoint
     @app.route('/api/health', methods=['GET'])
     def health_check():
+        try:
+            db.session.execute(text('SELECT 1'))
+        except SQLAlchemyError:
+            return jsonify({"status": "unavailable", "service": "VSCMS"}), 503
         return jsonify({
             "status": "healthy",
             "service": "Vehicle Service Center Management System (VSCMS)",
@@ -82,6 +96,9 @@ def create_app(config_class=Config):
     with app.app_context():
         import models  # noqa: F401
         db.create_all()
+        if not app.testing and os.environ.get('VSCMS_INITIALIZE_PRODUCTION') == 'true':
+            from services.production_setup import initialize_production
+            initialize_production()
 
         # One-time backfill on app startup:
         # For every existing center that has ZERO parts, seed default parts catalog
@@ -99,8 +116,6 @@ def create_app(config_class=Config):
 
     return app
 
-app = create_app()
-
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
-    app.run(host='0.0.0.0', port=port, debug=True)
+    create_app().run(host='127.0.0.1', port=port)

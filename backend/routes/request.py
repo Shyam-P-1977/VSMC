@@ -1,9 +1,10 @@
 import os
 import uuid
+from io import BytesIO
 from werkzeug.utils import secure_filename
-from flask import Blueprint, request, jsonify, current_app, send_from_directory
+from flask import Blueprint, request, jsonify, current_app, send_file, send_from_directory
 from extensions import db, token_required, role_required
-from models import Service_Request, Request_Attachment, Vehicle, User, Mechanic, Service_Center, Time_Slot
+from models import Service_Request, Request_Attachment, AttachmentContent, Vehicle, User, Mechanic, Service_Center, Time_Slot
 from services.booking_service import (
     create_booking, cancel_booking, accept_booking, reject_booking, assign_mechanic_to_request
 )
@@ -311,7 +312,9 @@ def upload_attachments(request_id):
 
     saved_attachments = []
     upload_dir = current_app.config['UPLOAD_FOLDER']
-    os.makedirs(upload_dir, exist_ok=True)
+    use_database = current_app.config['STORE_ATTACHMENTS_IN_DATABASE']
+    if not use_database:
+        os.makedirs(upload_dir, exist_ok=True)
 
     for f in uploaded_files:
         if not f.filename:
@@ -331,9 +334,6 @@ def upload_attachments(request_id):
 
         original_ext = f.filename.rsplit('.', 1)[-1].lower() if '.' in f.filename else 'jpg'
         safe_stored_name = f"{uuid.uuid4().hex}.{original_ext}"
-        stored_path = os.path.join(upload_dir, safe_stored_name)
-        f.save(stored_path)
-
         att = Request_Attachment(
             Request_ID=req.Request_ID,
             Filename=secure_filename(f.filename),
@@ -342,6 +342,11 @@ def upload_attachments(request_id):
             Size_Bytes=size_bytes
         )
         db.session.add(att)
+        if use_database:
+            db.session.flush()
+            db.session.add(AttachmentContent(attachment_id=att.Attachment_ID, content=f.read()))
+        else:
+            f.save(os.path.join(upload_dir, safe_stored_name))
         saved_attachments.append(att)
 
     db.session.commit()
@@ -362,6 +367,10 @@ def download_attachment(request_id, attachment_id):
     if not att or att.Request_ID != request_id:
         return jsonify({"error": "Attachment not found", "code": "NOT_FOUND"}), 404
 
+    if current_app.config['STORE_ATTACHMENTS_IN_DATABASE']:
+        file = db.session.get(AttachmentContent, attachment_id)
+        if file is not None:
+            return send_file(BytesIO(file.content), mimetype=att.Mime_Type, download_name=att.Filename)
     upload_dir = current_app.config['UPLOAD_FOLDER']
     return send_from_directory(
         upload_dir,

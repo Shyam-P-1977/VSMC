@@ -1,18 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { WorkshopTrends } from './WorkshopTrends';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
-  Shield, Users, Wrench, Clock, DollarSign, AlertTriangle,
-  Calendar, CheckCircle2, ArrowRight, UserCheck, Inbox,
-  Copy, CheckCheck, Building2, MapPin
-} from 'lucide-react';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, PieChart, Pie, Cell } from 'recharts';
+import { Wrench, Clock, DollarSign, AlertTriangle, CheckCircle2, ArrowRight, UserCheck, Copy, CheckCheck, MapPin } from 'lucide-react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
-import {
-  Card, StatCard, Button, Badge, StatusBadge,
-  Drawer, Select, NumberPlate, Skeleton
-} from '../../shared/ui';
-import { adminApi, requestApi, mechanicApi, centerApi } from '../../api';
+import { Card, StatCard, Button, Badge, StatusBadge, Drawer, NumberPlate, Skeleton } from '../../shared/ui';
+import { adminApi, mechanicApi, centerApi } from '../../api';
 
 export function AdminDashboard() {
   const navigate = useNavigate();
@@ -96,7 +90,7 @@ export function AdminDashboard() {
     { name: 'Completed', count: kpis?.completed_jobs || 0, fill: '#10B981' }
   ];
 
-  const centerCodeDisplay = center?.center_code || 'VSC-PUN-E314';
+  const centerCodeDisplay = center?.center_code || '';
 
   return (
     <DashboardLayout
@@ -105,13 +99,13 @@ export function AdminDashboard() {
     >
       <div className="space-y-6">
         {/* Service Center Identification & Code Banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-teal-900 via-teal-800 to-teal-950 p-6 sm:p-7 text-white shadow-xl border border-teal-700/60">
+        <div className="relative overflow-hidden rounded-panel bg-gradient-to-r from-teal-900 via-teal-800 to-teal-950 p-6 sm:p-7 text-white shadow-xl border border-teal-700/60">
           <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 bg-[radial-gradient(#FFD60A_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
           
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                   ● {center?.approval_status || 'Authorized'} Workshop
                 </span>
                 <span className="text-xs text-teal-200 flex items-center gap-1">
@@ -128,9 +122,9 @@ export function AdminDashboard() {
             </div>
 
             {/* Prominent Center Code Badge & Copy Button */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 shadow-inner">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-white/10 backdrop-blur-md p-4 rounded-panel border border-white/20 shadow-inner">
               <div>
-                <div className="text-[10px] font-extrabold uppercase tracking-widest text-teal-200">
+                <div className="text-xs font-extrabold uppercase tracking-widest text-teal-200">
                   SERVICE CENTER CODE
                 </div>
                 <div className="font-mono text-2xl sm:text-3xl font-black tracking-wider text-yellow-signal select-all">
@@ -162,7 +156,7 @@ export function AdminDashboard() {
         {/* KPI Cards */}
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32 rounded-3xl" />)}
+            {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32 rounded-panel" />)}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -197,13 +191,14 @@ export function AdminDashboard() {
           </div>
         )}
 
+        <WorkshopTrends />
         {/* Charts & Urgent Dispatch Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Urgent Dispatch Queue (Urgent First!) */}
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-xl font-display uppercase tracking-wide font-black text-content flex items-center gap-2">
                   <span>Priority Dispatch Queue</span>
                   {urgentPending.length > 0 && (
                     <Badge variant="rose" size="sm">{urgentPending.length} URGENT</Badge>
@@ -214,9 +209,9 @@ export function AdminDashboard() {
             </div>
 
             {urgentPending.length === 0 ? (
-              <Card className="p-8 text-center bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-3xl">
+              <Card className="p-8 text-center bg-slate-50 dark:bg-slate-900/60 border border-edge rounded-panel">
                 <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-                <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                <h4 className="text-sm font-bold text-content">
                   No pending urgent work orders
                 </h4>
                 <p className="text-xs text-slate-400 mt-1">
@@ -228,11 +223,11 @@ export function AdminDashboard() {
                 {urgentPending.map((req) => (
                   <Card
                     key={req.Request_ID}
-                    className="p-5 bg-white dark:bg-slate-900 border-2 border-rose-300 dark:border-rose-900/60 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="p-5 bg-surface-raised border-2 border-rose-300 dark:border-rose-900/60 rounded-panel shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                        <span className="font-mono text-xs font-bold text-content">
                           #{req.Request_ID}
                         </span>
                         <Badge variant="rose" size="sm">Urgent Priority</Badge>
@@ -242,7 +237,7 @@ export function AdminDashboard() {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                        <h4 className="text-base font-bold text-content">
                           {req.Vehicle?.Make} {req.Vehicle?.Model}
                         </h4>
                         {req.Vehicle && (
@@ -250,7 +245,7 @@ export function AdminDashboard() {
                         )}
                       </div>
 
-                      <p className="text-xs text-slate-600 dark:text-slate-400 italic line-clamp-1">
+                      <p className="text-xs text-muted italic line-clamp-1">
                         "{req.Problem_Description || 'Driver reported urgent breakdown'}"
                       </p>
                     </div>
@@ -273,10 +268,10 @@ export function AdminDashboard() {
 
           {/* Quick Chart & Workshop Workload */}
           <div className="lg:col-span-5 space-y-4">
-            <h3 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+            <h3 className="text-xl font-display uppercase tracking-wide font-black text-content">
               Workshop Status Distribution
             </h3>
-            <Card className="p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-soft">
+            <Card className="p-6 bg-surface-raised border border-edge rounded-panel shadow-soft">
               <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 15, right: 10, left: -20, bottom: 0 }}>
@@ -288,13 +283,13 @@ export function AdminDashboard() {
                         if (active && payload && payload.length) {
                           const item = payload[0].payload;
                           return (
-                            <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 text-xs">
-                              <p className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                            <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl shadow-lg border border-edge text-xs">
+                              <p className="font-bold text-content flex items-center gap-1.5">
                                 <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: item.fill }} />
                                 {item.name}
                               </p>
-                              <p className="text-slate-600 dark:text-slate-300 font-mono mt-0.5">
-                                Orders: <span className="font-bold text-slate-900 dark:text-white">{item.count}</span>
+                              <p className="text-muted font-mono mt-0.5">
+                                Orders: <span className="font-bold text-content">{item.count}</span>
                               </p>
                             </div>
                           );
@@ -311,7 +306,7 @@ export function AdminDashboard() {
                 </ResponsiveContainer>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+              <div className="pt-4 border-t border-edge flex items-center justify-between text-xs text-slate-500">
                 <div className="flex items-center gap-3">
                   <span className="flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
@@ -341,7 +336,7 @@ export function AdminDashboard() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <h3 className="text-xl font-display uppercase tracking-wide font-black text-content flex items-center gap-2">
                 <span>Low Stock Inventory Alerts</span>
                 {lowStockParts.length > 0 && (
                   <Badge variant="warning" size="sm">{lowStockParts.length} ACTION REQUIRED</Badge>
@@ -363,9 +358,9 @@ export function AdminDashboard() {
           </div>
 
           {lowStockParts.length === 0 ? (
-            <Card className="p-6 text-center bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-3xl">
+            <Card className="p-6 text-center bg-slate-50 dark:bg-slate-900/60 border border-edge rounded-panel">
               <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <h4 className="text-sm font-bold text-content">
                 All inventory levels healthy
               </h4>
               <p className="text-xs text-slate-400 mt-1">
@@ -382,7 +377,7 @@ export function AdminDashboard() {
                 return (
                   <Card
                     key={part.Part_ID || part.id}
-                    className={`p-4 border transition-all rounded-2xl flex flex-col justify-between ${
+                    className={`p-4 border transition-all rounded-panel flex flex-col justify-between ${
                       isOut
                         ? 'border-rose-300 dark:border-rose-900/60 bg-rose-50/20 dark:bg-rose-950/10'
                         : 'border-amber-300 dark:border-amber-900/60 bg-amber-50/20 dark:bg-amber-950/10'
@@ -390,7 +385,7 @@ export function AdminDashboard() {
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
+                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-surface-muted text-muted border border-edge">
                           {part.sku || part.SKU || `ID-${part.Part_ID || part.id}`}
                         </span>
                         {isOut ? (
@@ -400,7 +395,7 @@ export function AdminDashboard() {
                         )}
                       </div>
 
-                      <h4 className="font-bold text-sm text-neutral-900 dark:text-white mt-2.5 line-clamp-1">
+                      <h4 className="font-bold text-sm text-content mt-2.5 line-clamp-1">
                         {part.Name || part.name}
                       </h4>
                       <p className="text-xs text-neutral-500 line-clamp-1">{part.category || 'General'}</p>
@@ -412,7 +407,7 @@ export function AdminDashboard() {
                         <strong className={isOut ? 'text-rose-600' : 'text-amber-600 font-mono'}>
                           {qty} {part.unit || 'units'}
                         </strong>
-                        <span className="text-neutral-400 text-[11px] block">Min: {minThresh}</span>
+                        <span className="text-neutral-400 text-xs block">Min: {minThresh}</span>
                       </div>
                       <Button
                         size="sm"
@@ -434,7 +429,7 @@ export function AdminDashboard() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+              <h3 className="text-xl font-display uppercase tracking-wide font-black text-content">
                 Recent Workshop Activity
               </h3>
               <p className="text-xs text-slate-500">Latest 10 bookings across customer garages</p>
@@ -449,9 +444,9 @@ export function AdminDashboard() {
             </Button>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-soft">
+          <div className="rounded-panel border border-edge bg-surface-raised overflow-hidden shadow-soft">
             <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 dark:bg-slate-800 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+              <thead className="bg-surface-muted text-xs font-bold uppercase text-slate-500 border-b border-edge">
                 <tr>
                   <th className="p-3.5">ID</th>
                   <th className="p-3.5">Customer</th>
@@ -469,7 +464,7 @@ export function AdminDashboard() {
                     <td className="p-3.5 font-medium">{r.Customer_Name}</td>
                     <td className="p-3.5">
                       <span className="font-semibold">{r.Vehicle?.Make} {r.Vehicle?.Model}</span>
-                      <span className="text-[10px] text-slate-400 block font-mono">{r.Vehicle?.Registration_Number}</span>
+                      <span className="text-xs text-slate-400 block font-mono">{r.Vehicle?.Registration_Number}</span>
                     </td>
                     <td className="p-3.5 font-mono">{r.Slot?.Date} ({r.Slot?.Start_Time})</td>
                     <td className="p-3.5">
@@ -487,7 +482,7 @@ export function AdminDashboard() {
                           {r.Status === 'Pending' ? 'Assign' : 'Reassign'}
                         </button>
                       ) : (
-                        <span className="text-slate-400 text-[11px]">In Bay</span>
+                        <span className="text-slate-400 text-xs">In Bay</span>
                       )}
                     </td>
                   </tr>
@@ -507,8 +502,8 @@ export function AdminDashboard() {
       >
         {selectedReqForAssign && (
           <form onSubmit={handleAssignSubmit} className="space-y-6">
-            <div className="p-4 rounded-2xl bg-teal-900 text-white space-y-1">
-              <span className="text-[10px] uppercase font-bold text-teal-300">Target Vehicle</span>
+            <div className="p-4 rounded-panel bg-teal-900 text-white space-y-1">
+              <span className="text-xs uppercase font-bold text-teal-300">Target Vehicle</span>
               <h4 className="text-base font-bold">
                 {selectedReqForAssign.Vehicle?.Make} {selectedReqForAssign.Vehicle?.Model} ({selectedReqForAssign.Vehicle?.Registration_Number})
               </h4>
@@ -518,7 +513,7 @@ export function AdminDashboard() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted block">
                 Choose Available & Active Mechanic:
               </label>
 
@@ -534,10 +529,10 @@ export function AdminDashboard() {
                       <div
                         key={mech.Mechanic_ID}
                         onClick={() => setSelectedMechId(String(mech.Mechanic_ID))}
-                        className={`p-3.5 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between ${
+                        className={`p-3.5 rounded-panel border-2 cursor-pointer transition-all flex items-center justify-between ${
                           isSelected
                             ? 'border-yellow-signal bg-yellow-tint/20 dark:bg-yellow-signal/10 shadow-sm'
-                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                            : 'border-edge bg-surface-raised'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -545,7 +540,7 @@ export function AdminDashboard() {
                             <Wrench className="w-4 h-4" />
                           </div>
                           <div>
-                            <h5 className="text-sm font-bold text-slate-900 dark:text-white">{mech.Name}</h5>
+                            <h5 className="text-sm font-bold text-content">{mech.Name}</h5>
                             <p className="text-xs text-teal-600 dark:text-yellow-signal">{mech.Specialization}</p>
                           </div>
                         </div>
@@ -560,7 +555,7 @@ export function AdminDashboard() {
               )}
             </div>
 
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
+            <div className="pt-4 border-t border-edge flex justify-end gap-3">
               <Button
                 variant="outline"
                 size="sm"

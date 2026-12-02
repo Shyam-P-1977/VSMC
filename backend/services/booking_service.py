@@ -129,7 +129,7 @@ def create_booking(customer_id: int, vehicle_id: int, slot_id: int, service_ids:
     Atomically verifies slot capacity and creates the service request in 'Pending Approval' status.
     If full, raises an error with alternate slots.
     """
-    slot = db.session.query(Time_Slot).with_for_update().filter_by(Slot_ID=slot_id).first()
+    slot = Time_Slot.query.filter_by(Slot_ID=slot_id).populate_existing().with_for_update().first()
     if not slot:
         raise LookupError("Time slot does not exist")
 

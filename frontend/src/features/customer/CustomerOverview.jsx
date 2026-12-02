@@ -1,18 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../app/context/AuthContext';
+import { ErrorState } from '../../shared/ui';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Car, Calendar, FileText, Plus, ArrowRight, Clock,
-  CheckCircle, AlertCircle, ChevronRight, Activity, Wrench
-} from 'lucide-react';
+import { Car, Calendar, FileText, Plus, Clock, ChevronRight, Activity, Wrench } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
-import {
-  Card, StatCard, Button, Badge, StatusBadge,
-  NumberPlate, Skeleton, CardSkeleton
-} from '../../shared/ui';
+import { Card, StatCard, Button, Badge, StatusBadge, NumberPlate, CardSkeleton } from '../../shared/ui';
 import { vehicleApi, requestApi, billingApi } from '../../api';
+
+const activeStatuses = ['Pending', 'Pending Approval', 'Accepted', 'Assigned', 'In Progress', 'Awaiting Parts'];
 
 export function CustomerOverview() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [loading, setLoading] = useState(true);
   const [vehicles, setVehicles] = useState([]);
   const [requests, setRequests] = useState([]);
@@ -21,7 +22,7 @@ export function CustomerOverview() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true);
+        setLoading(true); setFailed(false);
         const [vRes, rRes, iRes] = await Promise.all([
           vehicleApi.list(),
           requestApi.list(),
@@ -31,18 +32,18 @@ export function CustomerOverview() {
         setRequests(rRes.requests || []);
         setInvoices(iRes.invoices || []);
       } catch (err) {
-        console.error("Failed to load customer overview data", err);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
     };
     fetchData();
-  }, []);
+  }, [retry]);
 
   // Find most relevant active request
-  const activeRequest = requests.find(r => ['Pending', 'Assigned', 'In Progress', 'Awaiting Parts'].includes(r.Status))
+  const activeRequest = requests.find(r => activeStatuses.includes(r.Status))
     || requests.find(r => r.Status === 'Completed' && r.Invoice_Status === 'Unpaid')
-    || requests[0];
+    ;
 
   const unpaidInvoices = invoices.filter(i => i.Status === 'Unpaid');
 
@@ -58,7 +59,7 @@ export function CustomerOverview() {
   const getStepStatus = (stepKey, currentReq) => {
     if (!currentReq) return 'upcoming';
     const statusOrder = ['Pending', 'Assigned', 'In Progress', 'Completed'];
-    const currentIdx = statusOrder.indexOf(currentReq.Status);
+    const currentIdx = statusOrder.indexOf(({ 'Pending Approval': 'Pending', Accepted: 'Pending', 'Awaiting Parts': 'In Progress' })[currentReq.Status] || currentReq.Status);
     const stepIdx = statusOrder.indexOf(stepKey);
 
     if (stepKey === 'Paid') {
@@ -72,10 +73,12 @@ export function CustomerOverview() {
 
   return (
     <DashboardLayout
-      title="Customer Portal"
+      title={user?.Name ? 'Welcome back, ' + user.Name.split(' ')[0] : 'Customer Portal'}
       subtitle="Track active vehicle maintenance and manage garage bookings"
     >
       <div className="space-y-8">
+        {failed && <ErrorState description="Your garage could not be loaded." onRetry={() => setRetry(n => n + 1)} />}
+        <div className="flex flex-wrap items-center gap-2"><Button icon={Calendar} onClick={() => navigate('/customer/centers')}>Find a workshop</Button><Button variant="outline" icon={Car} onClick={() => navigate('/dashboard/vehicles')}>My vehicles</Button><Button variant="ghost" icon={FileText} onClick={() => navigate('/customer/receipts')}>Payment receipts</Button></div>
         {/* KPI Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <StatCard
@@ -87,7 +90,7 @@ export function CustomerOverview() {
           />
           <StatCard
             title="Active Work Orders"
-            value={requests.filter(r => ['Pending', 'Assigned', 'In Progress', 'Awaiting Parts'].includes(r.Status)).length}
+            value={requests.filter(r => activeStatuses.includes(r.Status)).length}
             subtitle="Currently in workshop"
             icon={Activity}
             color="yellow"
@@ -105,10 +108,10 @@ export function CustomerOverview() {
         {loading ? (
           <CardSkeleton />
         ) : activeRequest ? (
-          <Card className="bg-gradient-to-br from-teal-900 to-teal-950 text-white border border-teal-800 p-6 md:p-8 shadow-soft-lg rounded-3xl">
+          <Card className="bg-gradient-to-br from-teal-900 to-teal-950 text-white border border-teal-800 p-6 md:p-8 shadow-panel rounded-panel">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-teal-800">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-yellow-signal text-ink flex items-center justify-center font-bold">
+                <div className="w-12 h-12 rounded-panel bg-yellow-signal text-ink flex items-center justify-center font-bold">
                   <Wrench className="w-6 h-6" />
                 </div>
                 <div>
@@ -164,7 +167,7 @@ export function CustomerOverview() {
                         {state === 'current' ? '●' : ''}
                       </div>
                       <span
-                        className={`mt-2 text-[11px] md:text-xs font-semibold whitespace-nowrap ${
+                        className={`mt-2 text-xs md:text-xs font-semibold whitespace-nowrap ${
                           state === 'current'
                             ? 'text-yellow-signal font-bold'
                             : state === 'completed'
@@ -197,11 +200,11 @@ export function CustomerOverview() {
             </div>
           </Card>
         ) : (
-          <Card className="p-8 text-center bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 rounded-3xl">
+          <Card className="p-8 text-center bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 rounded-panel">
             <h3 className="text-xl font-display uppercase tracking-wide font-bold text-teal-900 dark:text-teal-100">
               No active vehicle service in progress
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">
+            <p className="text-xs text-muted mt-1 mb-5">
               Ready for your periodic inspection or urgent repairs? Book an hourly slot now.
             </p>
             <Button
@@ -219,7 +222,7 @@ export function CustomerOverview() {
           {/* Left: My Vehicles Quick List */}
           <div className="lg:col-span-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-lg font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+              <h4 className="text-lg font-display uppercase tracking-wide font-black text-content">
                 My Registered Vehicles
               </h4>
               <Link
@@ -242,17 +245,17 @@ export function CustomerOverview() {
                 {vehicles.slice(0, 3).map((v) => (
                   <Card
                     key={v.Vehicle_ID}
-                    className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between shadow-sm hover:border-teal-600 transition"
+                    className="p-4 bg-surface-raised rounded-panel border border-edge flex items-center justify-between shadow-sm hover:border-teal-600 transition"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950 text-teal-800 dark:text-teal-300 flex items-center justify-center font-bold">
                         <Car className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-slate-900 dark:text-white">
+                        <p className="text-sm font-bold text-content">
                           {v.Make} {v.Model}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-muted">
                           {v.Year} • {v.Fuel_Type} • {v.Color}
                         </p>
                       </div>
@@ -276,7 +279,7 @@ export function CustomerOverview() {
           {/* Right: Recent Invoices & Quick Pay */}
           <div className="lg:col-span-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-lg font-display uppercase tracking-wide font-black text-slate-900 dark:text-white">
+              <h4 className="text-lg font-display uppercase tracking-wide font-black text-content">
                 Recent Invoices & Bills
               </h4>
               <Link
@@ -296,22 +299,22 @@ export function CustomerOverview() {
                 {invoices.slice(0, 3).map((inv) => (
                   <Card
                     key={inv.Invoice_ID}
-                    className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between shadow-sm"
+                    className="p-4 bg-surface-raised rounded-panel border border-edge flex items-center justify-between shadow-sm"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                        <span className="font-mono text-xs font-bold text-content">
                           {inv.Invoice_Number}
                         </span>
                         <StatusBadge status={inv.Status} />
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      <p className="text-xs text-muted mt-1">
                         Vehicle: {inv.Vehicle_Plate}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-base font-bold text-slate-900 dark:text-white">
+                      <span className="font-mono text-base font-bold text-content">
                         ₹{inv.Total_Amount.toLocaleString('en-IN')}
                       </span>
                       {inv.Status === 'Unpaid' ? (
@@ -324,7 +327,7 @@ export function CustomerOverview() {
                       ) : (
                         <button
                           onClick={() => navigate(`/dashboard/invoices?view=${inv.Invoice_ID}`)}
-                          className="px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                          className="px-3 py-1.5 rounded-full border border-edge text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
                         >
                           Receipt
                         </button>

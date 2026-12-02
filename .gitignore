@@ -24,6 +24,10 @@ __pycache__/
 *.env
 backend/.env
 frontend/.env.local
+.env.*
+!.env.example
+.vercel/
+frontend/review/**/*.png
 
 # SQLite Database files & backups
 *.db
@@ -37,6 +41,7 @@ backend/*.db.bak_*
 
 # Uploaded user files & media
 backend/uploads/
+backend/instance/
 uploads/
 
 # Build artifacts

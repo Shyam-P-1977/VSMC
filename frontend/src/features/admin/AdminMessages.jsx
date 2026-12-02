@@ -1,9 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import {
-  Inbox, Mail, Phone, Calendar, Clock,
-  Search, MessageSquare, ExternalLink, RefreshCw
-} from 'lucide-react';
+import { Inbox, Mail, Phone, Clock, Search, RefreshCw } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
 import {
   Card, Button, Badge, Skeleton
@@ -61,7 +58,7 @@ export function AdminMessages() {
               placeholder="Search messages by name, email, keyword..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
+              className="w-full pl-10 pr-4 py-2 bg-surface-raised border border-edge rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
             />
           </div>
 
@@ -79,16 +76,16 @@ export function AdminMessages() {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-3">
-              {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 rounded-2xl" />)}
+              {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 rounded-panel" />)}
             </div>
             <div className="md:col-span-2">
-              <Skeleton className="h-64 rounded-3xl" />
+              <Skeleton className="h-64 rounded-panel" />
             </div>
           </div>
         ) : filteredMessages.length === 0 ? (
           <Card className="text-center py-12">
             <Inbox className="w-12 h-12 text-neutral-300 dark:text-neutral-700 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-neutral-800 dark:text-white">Inbox Clean</h3>
+            <h3 className="text-lg font-bold text-content">Inbox Clean</h3>
             <p className="text-sm text-neutral-500 mt-1">No customer contact submissions matching your search.</p>
           </Card>
         ) : (
@@ -102,22 +99,22 @@ export function AdminMessages() {
                   <div
                     key={msg.ID}
                     onClick={() => setSelectedMsg(msg)}
-                    className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+                    className={`p-4 rounded-panel border cursor-pointer transition-all ${
                       isSelected
                         ? 'border-teal-700 bg-teal-50/70 dark:bg-teal-950/40 shadow-sm'
-                        : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-neutral-300'
+                        : 'border-edge bg-surface-raised hover:border-neutral-300'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-sm text-neutral-900 dark:text-white truncate">
+                      <span className="font-bold text-sm text-content truncate">
                         {msg.Name}
                       </span>
-                      <span className="text-[10px] text-neutral-400 font-mono">
+                      <span className="text-xs text-neutral-400 font-mono">
                         {msg.Created_At?.split('T')[0] || msg.Created_At?.slice(0, 10)}
                       </span>
                     </div>
                     <div className="text-xs text-neutral-500 truncate mb-2">{msg.Email}</div>
-                    <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2">
+                    <p className="text-xs text-muted line-clamp-2">
                       {msg.Message}
                     </p>
                   </div>
@@ -130,9 +127,9 @@ export function AdminMessages() {
               {selectedMsg ? (
                 <Card className="p-6 space-y-6">
                   {/* Sender Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-100 dark:border-neutral-800">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-edge">
                     <div>
-                      <h2 className="text-xl font-bold text-neutral-900 dark:text-white">
+                      <h2 className="text-xl font-bold text-content">
                         {selectedMsg.Name}
                       </h2>
                       <div className="flex flex-wrap items-center gap-4 mt-1 text-xs text-neutral-500">
@@ -158,7 +155,7 @@ export function AdminMessages() {
                       </a>
                       <a
                         href={`tel:${selectedMsg.Phone}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-bold hover:bg-neutral-200"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-muted text-content text-xs font-bold hover:bg-neutral-200"
                       >
                         <Phone className="w-3.5 h-3.5" />
                         Call
@@ -171,7 +168,7 @@ export function AdminMessages() {
                     <div className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
                       Message Inquiry
                     </div>
-                    <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-700 text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap leading-relaxed">
+                    <div className="p-4 rounded-panel bg-neutral-50 dark:bg-neutral-800/40 border border-edge text-sm text-content whitespace-pre-wrap leading-relaxed">
                       {selectedMsg.Message}
                     </div>
                   </div>

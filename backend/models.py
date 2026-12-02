@@ -1,5 +1,11 @@
 from datetime import datetime
+
+from sqlalchemy.dialects.mysql import DATETIME, MEDIUMBLOB
+
 from extensions import db
+
+# Keep the precision of timestamps copied from SQLite.
+timestamp_type = db.DateTime().with_variant(DATETIME(fsp=6), "mysql")
 
 class Service_Center(db.Model):
     __tablename__ = 'service_centers'
@@ -15,16 +21,16 @@ class Service_Center(db.Model):
     area = db.Column(db.String(50), nullable=False)
     state = db.Column(db.String(50), default='Maharashtra', nullable=False)
     pincode = db.Column(db.String(10), nullable=True)
-    latitude = db.Column(db.Float, nullable=False)
-    longitude = db.Column(db.Float, nullable=False)
+    latitude = db.Column(db.Double, nullable=False)
+    longitude = db.Column(db.Double, nullable=False)
     working_hours = db.Column(db.String(50), default='09:00-18:00', nullable=False)
     working_days = db.Column(db.String(50), default='Mon-Sat', nullable=False)
     description = db.Column(db.Text, nullable=True)
     photo_url = db.Column(db.String(255), nullable=True)
     approval_status = db.Column(db.String(20), default='Pending', nullable=False)  # 'Pending', 'Approved', 'Rejected', 'Suspended'
     is_active = db.Column(db.Boolean, default=True, nullable=False)
-    avg_rating = db.Column(db.Float, default=4.8, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    avg_rating = db.Column(db.Double, default=4.8, nullable=False)
+    created_at = db.Column(timestamp_type, default=datetime.utcnow)
 
     # Relationships
     owner = db.relationship('User', foreign_keys=[owner_user_id], back_populates='owned_centers')
@@ -79,15 +85,15 @@ class User(db.Model):
     Role = db.Column(db.String(30), nullable=False)  # 'customer', 'center' (or legacy 'admin'), 'mechanic', 'platform_admin'
     Address = db.Column(db.String(255), nullable=True)
     Is_Active = db.Column(db.Boolean, default=True, nullable=False)
-    Created_At = db.Column(db.DateTime, default=datetime.utcnow)
+    Created_At = db.Column(timestamp_type, default=datetime.utcnow)
 
     # Multi-center & Location fields
     center_id = db.Column(db.Integer, db.ForeignKey('service_centers.id', use_alter=True, name='fk_user_center'), nullable=True)
     city = db.Column(db.String(50), nullable=True)
     area = db.Column(db.String(50), nullable=True)
     state = db.Column(db.String(50), default='Maharashtra', nullable=True)
-    latitude = db.Column(db.Float, nullable=True)
-    longitude = db.Column(db.Float, nullable=True)
+    latitude = db.Column(db.Double, nullable=True)
+    longitude = db.Column(db.Double, nullable=True)
 
     # Relationships
     owned_centers = db.relationship('Service_Center', foreign_keys=[Service_Center.owner_user_id], back_populates='owner')
@@ -141,7 +147,7 @@ class Mechanic(db.Model):
     Specialization = db.Column(db.String(120), nullable=True)
     Is_Available = db.Column(db.Boolean, default=True, nullable=False)
     experience_years = db.Column(db.Integer, default=4, nullable=False)
-    rating = db.Column(db.Float, default=4.8, nullable=False)
+    rating = db.Column(db.Double, default=4.8, nullable=False)
     photo_url = db.Column(db.String(255), nullable=True)
 
     user = db.relationship('User', back_populates='mechanic_profile')
@@ -212,8 +218,8 @@ class Service(db.Model):
     Service_ID = db.Column(db.Integer, primary_key=True)
     Name = db.Column(db.String(120), nullable=False)
     Description = db.Column(db.Text, nullable=True)
-    Base_Price = db.Column(db.Float, nullable=False)
-    Estimated_Hours = db.Column(db.Float, nullable=False)
+    Base_Price = db.Column(db.Double, nullable=False)
+    Estimated_Hours = db.Column(db.Double, nullable=False)
     Is_Active = db.Column(db.Boolean, default=True, nullable=False)
 
     def to_dict(self):
@@ -233,8 +239,8 @@ class Center_Service(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     center_id = db.Column(db.Integer, db.ForeignKey('service_centers.id', ondelete='CASCADE'), nullable=False)
     service_id = db.Column(db.Integer, db.ForeignKey('services.Service_ID', ondelete='CASCADE'), nullable=False)
-    price = db.Column(db.Float, nullable=False)
-    estimated_hours = db.Column(db.Float, nullable=False)
+    price = db.Column(db.Double, nullable=False)
+    estimated_hours = db.Column(db.Double, nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
 
     center = db.relationship('Service_Center', back_populates='center_services')
@@ -296,18 +302,18 @@ class Service_Request(db.Model):
     Mechanic_ID = db.Column(db.Integer, db.ForeignKey('mechanics.Mechanic_ID'), nullable=True)
     Status = db.Column(db.String(30), default='Pending Approval', nullable=False)  # Pending Approval, Accepted, Rejected, Assigned, In Progress, Awaiting Parts, Completed, Cancelled
     rejection_reason = db.Column(db.Text, nullable=True)
-    accepted_at = db.Column(db.DateTime, nullable=True)
-    rejected_at = db.Column(db.DateTime, nullable=True)
-    assigned_at = db.Column(db.DateTime, nullable=True)
+    accepted_at = db.Column(timestamp_type, nullable=True)
+    rejected_at = db.Column(timestamp_type, nullable=True)
+    assigned_at = db.Column(timestamp_type, nullable=True)
     Problem_Description = db.Column(db.String(1000), nullable=True)
     Problem_Categories = db.Column(db.JSON, nullable=True)
     Problem_Symptoms = db.Column(db.JSON, nullable=True)
     Problem_Started = db.Column(db.String(50), nullable=True)
     Problem_Frequency = db.Column(db.String(50), nullable=True)
     Urgency = db.Column(db.String(20), default='Routine', nullable=False)  # Routine, Soon, Urgent
-    Created_At = db.Column(db.DateTime, default=datetime.utcnow)
-    Updated_At = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    Completed_At = db.Column(db.DateTime, nullable=True)
+    Created_At = db.Column(timestamp_type, default=datetime.utcnow)
+    Updated_At = db.Column(timestamp_type, default=datetime.utcnow, onupdate=datetime.utcnow)
+    Completed_At = db.Column(timestamp_type, nullable=True)
 
     center = db.relationship('Service_Center', back_populates='requests')
     customer = db.relationship('User', foreign_keys=[Customer_ID])
@@ -382,7 +388,7 @@ class Request_Service_Item(db.Model):
     ID = db.Column(db.Integer, primary_key=True)
     Request_ID = db.Column(db.Integer, db.ForeignKey('service_requests.Request_ID', ondelete='CASCADE'), nullable=False)
     Service_ID = db.Column(db.Integer, db.ForeignKey('services.Service_ID'), nullable=False)
-    Unit_Price_At_Time = db.Column(db.Float, nullable=False)
+    Unit_Price_At_Time = db.Column(db.Double, nullable=False)
 
     request = db.relationship('Service_Request', back_populates='service_items')
     service = db.relationship('Service')
@@ -409,7 +415,7 @@ class Request_Attachment(db.Model):
     Stored_Path = db.Column(db.String(255), nullable=False)
     Mime_Type = db.Column(db.String(50), nullable=False)
     Size_Bytes = db.Column(db.Integer, nullable=False)
-    Created_At = db.Column(db.DateTime, default=datetime.utcnow)
+    Created_At = db.Column(timestamp_type, default=datetime.utcnow)
 
     request = db.relationship('Service_Request', back_populates='attachments')
 
@@ -425,6 +431,14 @@ class Request_Attachment(db.Model):
         }
 
 
+class AttachmentContent(db.Model):
+    """File bytes for installations that use an ephemeral web server disk."""
+    __tablename__ = 'attachment_contents'
+
+    attachment_id = db.Column(db.Integer, db.ForeignKey('request_attachments.Attachment_ID', ondelete='CASCADE'), primary_key=True)
+    content = db.Column(db.LargeBinary().with_variant(MEDIUMBLOB(), 'mysql'), nullable=False)
+
+
 class Status_History(db.Model):
     __tablename__ = 'status_history'
 
@@ -433,7 +447,7 @@ class Status_History(db.Model):
     Status = db.Column(db.String(30), nullable=False)
     Changed_By = db.Column(db.Integer, db.ForeignKey('users.User_ID'), nullable=True)
     Note = db.Column(db.Text, nullable=True)
-    Timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    Timestamp = db.Column(timestamp_type, default=datetime.utcnow)
 
     request = db.relationship('Service_Request', back_populates='status_history')
     user = db.relationship('User')
@@ -462,11 +476,11 @@ class Spare_Part(db.Model):
     Name = db.Column(db.String(120), nullable=False)
     category = db.Column(db.String(80), default='General', nullable=False)
     unit = db.Column(db.String(20), default='piece', nullable=False)
-    Price = db.Column(db.Float, nullable=False)
+    Price = db.Column(db.Double, nullable=False)
     Quantity_In_Stock = db.Column(db.Integer, default=0, nullable=False)
     Min_Threshold = db.Column(db.Integer, default=5, nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
-    Updated_At = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    Updated_At = db.Column(timestamp_type, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     center = db.relationship('Service_Center', back_populates='parts')
     adjustments = db.relationship('Stock_Adjustment', back_populates='part', cascade='all, delete-orphan')
@@ -526,7 +540,7 @@ class Stock_Adjustment(db.Model):
     delta = db.Column(db.Integer, nullable=False)
     reason = db.Column(db.String(255), nullable=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.User_ID'), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(timestamp_type, default=datetime.utcnow)
 
     part = db.relationship('Spare_Part', back_populates='adjustments')
     user = db.relationship('User')
@@ -550,7 +564,7 @@ class Job_Part_Used(db.Model):
     Request_ID = db.Column(db.Integer, db.ForeignKey('service_requests.Request_ID', ondelete='CASCADE'), nullable=False)
     Part_ID = db.Column(db.Integer, db.ForeignKey('spare_parts.Part_ID'), nullable=False)
     Quantity = db.Column(db.Integer, nullable=False)
-    Unit_Price_At_Time = db.Column(db.Float, nullable=False)
+    Unit_Price_At_Time = db.Column(db.Double, nullable=False)
 
     request = db.relationship('Service_Request', back_populates='parts_used')
     part = db.relationship('Spare_Part')
@@ -577,8 +591,8 @@ class Job_Labour(db.Model):
     ID = db.Column(db.Integer, primary_key=True)
     Request_ID = db.Column(db.Integer, db.ForeignKey('service_requests.Request_ID', ondelete='CASCADE'), nullable=False)
     Description = db.Column(db.String(255), nullable=False)
-    Hours = db.Column(db.Float, nullable=False)
-    Rate_Per_Hour = db.Column(db.Float, nullable=False)
+    Hours = db.Column(db.Double, nullable=False)
+    Rate_Per_Hour = db.Column(db.Double, nullable=False)
     Repair_Notes = db.Column(db.Text, nullable=True)
 
     request = db.relationship('Service_Request', back_populates='labour_entries')
@@ -602,14 +616,14 @@ class Invoice(db.Model):
     center_id = db.Column(db.Integer, db.ForeignKey('service_centers.id'), nullable=True)
     Request_ID = db.Column(db.Integer, db.ForeignKey('service_requests.Request_ID'), unique=True, nullable=False)
     Invoice_Number = db.Column(db.String(50), unique=True, nullable=False)
-    Labour_Charge = db.Column(db.Float, default=0.0, nullable=False)
-    Parts_Cost = db.Column(db.Float, default=0.0, nullable=False)
-    GST_Rate = db.Column(db.Float, default=18.0, nullable=False)
-    GST_Amount = db.Column(db.Float, default=0.0, nullable=False)
-    Discount = db.Column(db.Float, default=0.0, nullable=False)
-    Total_Amount = db.Column(db.Float, default=0.0, nullable=False)
+    Labour_Charge = db.Column(db.Double, default=0.0, nullable=False)
+    Parts_Cost = db.Column(db.Double, default=0.0, nullable=False)
+    GST_Rate = db.Column(db.Double, default=18.0, nullable=False)
+    GST_Amount = db.Column(db.Double, default=0.0, nullable=False)
+    Discount = db.Column(db.Double, default=0.0, nullable=False)
+    Total_Amount = db.Column(db.Double, default=0.0, nullable=False)
     Status = db.Column(db.String(20), default='Unpaid', nullable=False)  # Unpaid, Paid
-    Created_At = db.Column(db.DateTime, default=datetime.utcnow)
+    Created_At = db.Column(timestamp_type, default=datetime.utcnow)
 
     center = db.relationship('Service_Center', back_populates='invoices')
     request = db.relationship('Service_Request', back_populates='invoice')
@@ -666,9 +680,9 @@ class Invoice_Line_Item(db.Model):
     invoice_id = db.Column(db.Integer, db.ForeignKey('invoices.Invoice_ID', ondelete='CASCADE'), nullable=False)
     item_type = db.Column(db.String(20), nullable=False)  # 'Service', 'Part', 'Labour'
     description = db.Column(db.String(255), nullable=False)
-    quantity = db.Column(db.Float, default=1.0, nullable=False)
-    unit_price = db.Column(db.Float, nullable=False)
-    amount = db.Column(db.Float, nullable=False)
+    quantity = db.Column(db.Double, default=1.0, nullable=False)
+    unit_price = db.Column(db.Double, nullable=False)
+    amount = db.Column(db.Double, nullable=False)
 
     invoice = db.relationship('Invoice', back_populates='line_items')
 
@@ -689,13 +703,13 @@ class Payment(db.Model):
 
     Payment_ID = db.Column(db.Integer, primary_key=True)
     Invoice_ID = db.Column(db.Integer, db.ForeignKey('invoices.Invoice_ID'), nullable=False)
-    Amount = db.Column(db.Float, nullable=False)
+    Amount = db.Column(db.Double, nullable=False)
     Method = db.Column(db.String(30), nullable=False)  # UPI, Card, NetBanking, Cash
     Transaction_ID = db.Column(db.String(100), unique=True, nullable=False)
     Status = db.Column(db.String(20), nullable=False)  # Success, Failed, Cancelled
     Failure_Reason = db.Column(db.String(255), nullable=True)
     Card_Last4 = db.Column(db.String(4), nullable=True)
-    Created_At = db.Column(db.DateTime, default=datetime.utcnow)
+    Created_At = db.Column(timestamp_type, default=datetime.utcnow)
 
     invoice = db.relationship('Invoice', back_populates='payments')
 
@@ -721,9 +735,9 @@ class Invoice_Adjustment(db.Model):
     ID = db.Column(db.Integer, primary_key=True)
     Invoice_ID = db.Column(db.Integer, db.ForeignKey('invoices.Invoice_ID'), nullable=False)
     Reason = db.Column(db.String(255), nullable=False)
-    Amount = db.Column(db.Float, nullable=False)
+    Amount = db.Column(db.Double, nullable=False)
     Created_By = db.Column(db.Integer, db.ForeignKey('users.User_ID'), nullable=False)
-    Created_At = db.Column(db.DateTime, default=datetime.utcnow)
+    Created_At = db.Column(timestamp_type, default=datetime.utcnow)
 
     invoice = db.relationship('Invoice', back_populates='adjustments')
     author = db.relationship('User')
@@ -750,7 +764,7 @@ class Customer_Feedback(db.Model):
     mechanic_id = db.Column(db.Integer, db.ForeignKey('mechanics.Mechanic_ID'), nullable=True)
     rating = db.Column(db.Integer, nullable=False)  # 1 to 5
     comment = db.Column(db.Text, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(timestamp_type, default=datetime.utcnow)
 
     request = db.relationship('Service_Request', back_populates='feedback')
     customer = db.relationship('User')
@@ -780,7 +794,7 @@ class Notification(db.Model):
     Message = db.Column(db.Text, nullable=False)
     Channel = db.Column(db.String(20), default='in_app', nullable=False)  # in_app, sms, email
     Is_Read = db.Column(db.Boolean, default=False, nullable=False)
-    Created_At = db.Column(db.DateTime, default=datetime.utcnow)
+    Created_At = db.Column(timestamp_type, default=datetime.utcnow)
 
     user = db.relationship('User', back_populates='notifications')
 
@@ -803,7 +817,7 @@ class Contact_Message(db.Model):
     Phone = db.Column(db.String(20), nullable=False)
     Email = db.Column(db.String(120), nullable=False)
     Message = db.Column(db.Text, nullable=False)
-    Created_At = db.Column(db.DateTime, default=datetime.utcnow)
+    Created_At = db.Column(timestamp_type, default=datetime.utcnow)
 
     def to_dict(self):
         return {

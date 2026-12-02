@@ -1,9 +1,5 @@
-import React from 'react';
-import {
-  Printer, Download, CheckCircle2, Building2, User,
-  Car, Wrench, ShieldCheck, X, Calendar, Clock, DollarSign
-} from 'lucide-react';
-import { Button, NumberPlate, Badge } from '../../shared/ui';
+import { Printer, Download, X } from 'lucide-react';
+import { Button, NumberPlate } from '../../shared/ui';
 import { paymentApi } from '../../api';
 
 export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
@@ -32,7 +28,7 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto print:p-0 print:bg-white">
-      <div className="w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 relative print:border-none print:shadow-none print:p-0 print:my-0">
+      <div className="w-full max-w-3xl bg-surface-raised rounded-panel p-6 sm:p-10 shadow-2xl border border-edge my-8 relative print:border-none print:shadow-none print:p-0 print:my-0">
         {/* Close Button (Hidden on Print) */}
         <button
           onClick={onClose}
@@ -42,7 +38,7 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
         </button>
 
         {/* Receipt Header */}
-        <div className="border-b border-slate-200 dark:border-slate-800 pb-6 mb-6">
+        <div className="border-b border-edge pb-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -53,7 +49,7 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
                   | Official Payment Receipt
                 </span>
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white font-mono">
+              <h3 className="text-lg font-bold text-content font-mono">
                 {receipt.receipt_number || `REC-${receipt.transaction_id?.slice(-8) || '2026'}`}
               </h3>
               <p className="text-xs text-slate-500 font-mono">
@@ -66,7 +62,7 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
               <div className="border-2 border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-4 py-1.5 rounded-xl font-display font-black text-lg tracking-widest uppercase rotate-1 shadow-sm">
                 PAID IN FULL
               </div>
-              <span className="text-[11px] text-slate-400 font-mono mt-1">
+              <span className="text-xs text-slate-400 font-mono mt-1">
                 Txn: {receipt.transaction_id || 'TXN-ONLINE-SUCCESS'}
               </span>
             </div>
@@ -74,28 +70,28 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
         </div>
 
         {/* 2-Column Info Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-4 rounded-panel bg-slate-50 dark:bg-slate-800/60 border border-edge text-xs mb-6">
           {/* Service Center Details */}
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-yellow-signal block">
+            <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-yellow-signal block">
               Service Center Details
             </span>
-            <p className="font-bold text-sm text-slate-900 dark:text-white">{center.name || 'VSCMS Authorized Center'}</p>
-            <p className="text-slate-600 dark:text-slate-300">{center.address || `${center.area}, ${center.city}`}</p>
-            <p className="text-slate-600 dark:text-slate-300">Phone: {center.phone || '9876543210'}</p>
+            <p className="font-bold text-sm text-content">{center.name || 'VSCMS Authorized Center'}</p>
+            <p className="text-muted">{center.address || `${center.area}, ${center.city}`}</p>
+            <p className="text-muted">Phone: {center.phone || '9876543210'}</p>
             <p className="text-slate-500 font-mono">GSTIN: {center.gstin || '27AABCV1234F1Z5'}</p>
           </div>
 
           {/* Customer & Vehicle Details */}
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-yellow-signal block">
+            <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-yellow-signal block">
               Customer & Vehicle Details
             </span>
-            <p className="font-bold text-sm text-slate-900 dark:text-white">{customer.name || 'Valued Customer'}</p>
-            <p className="text-slate-600 dark:text-slate-300">Phone: {customer.phone || customer.contact || 'N/A'}</p>
+            <p className="font-bold text-sm text-content">{customer.name || 'Valued Customer'}</p>
+            <p className="text-muted">Phone: {customer.phone || customer.contact || 'N/A'}</p>
             <div className="pt-1 flex items-center gap-2">
               <NumberPlate registrationNumber={vehicle.plate || vehicle.registration_number || 'MH12AB1234'} size="sm" />
-              <span className="font-semibold text-slate-700 dark:text-slate-200">
+              <span className="font-semibold text-muted">
                 {vehicle.make} {vehicle.model} ({vehicle.year || '2022'})
               </span>
             </div>
@@ -104,19 +100,19 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
 
         {/* Mechanic Info */}
         {mechanic && (mechanic.name || mechanic.specialization) && (
-          <div className="p-3 rounded-2xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 flex items-center justify-between text-xs mb-6">
+          <div className="p-3 rounded-panel bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 flex items-center justify-between text-xs mb-6">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-teal-900 text-yellow-signal font-bold flex items-center justify-center text-xs">
                 {mechanic.name?.charAt(0) || 'M'}
               </div>
               <div>
                 <span className="font-bold text-teal-950 dark:text-white block">{mechanic.name}</span>
-                <span className="text-[11px] text-teal-700 dark:text-teal-300">
+                <span className="text-xs text-teal-700 dark:text-teal-300">
                   Certified Technician • {mechanic.specialization || 'Master Auto Mechanic'}
                 </span>
               </div>
             </div>
-            <div className="text-right text-[11px] text-slate-500">
+            <div className="text-right text-xs text-slate-500">
               {mechanic.phone && <span>Contact: {mechanic.phone}</span>}
             </div>
           </div>
@@ -124,11 +120,11 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
 
         {/* Itemized Table */}
         <div className="mb-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted block mb-2">
             Itemized Services, Replacement Parts & Labour
           </span>
-          <table className="w-full text-xs text-left border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
-            <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold uppercase text-[10px]">
+          <table className="w-full text-xs text-left border border-edge rounded-panel overflow-hidden">
+            <thead className="bg-surface-muted text-muted font-bold uppercase text-xs">
               <tr>
                 <th className="p-3">Type</th>
                 <th className="p-3">Description</th>
@@ -148,14 +144,14 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
                 lineItems.map((item, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                     <td className="p-3 font-semibold text-slate-500">
-                      <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-surface-muted text-xs">
                         {item.item_type || item.type || 'Service'}
                       </span>
                     </td>
-                    <td className="p-3 font-medium text-slate-900 dark:text-white">
+                    <td className="p-3 font-medium text-content">
                       <div className="flex items-center gap-2">
                         {item.sku && (
-                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                          <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                             {item.sku}
                           </span>
                         )}
@@ -163,10 +159,10 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
                       </div>
                     </td>
                     <td className="p-3 text-center font-mono">
-                      {item.quantity || 1} {item.unit ? <span className="text-[10px] text-slate-400">({item.unit})</span> : ''}
+                      {item.quantity || 1} {item.unit ? <span className="text-xs text-slate-400">({item.unit})</span> : ''}
                     </td>
                     <td className="p-3 text-right font-mono">₹{Number(item.unit_price || 0).toFixed(2)}</td>
-                    <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                    <td className="p-3 text-right font-mono font-bold text-content">
                       ₹{Number(item.amount || (item.quantity * item.unit_price)).toFixed(2)}
                     </td>
                   </tr>
@@ -178,18 +174,18 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
 
         {/* Repair Notes Summary if any */}
         {receipt.repair_notes && (
-          <div className="mb-6 p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs">
+          <div className="mb-6 p-3.5 rounded-panel bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs">
             <span className="font-bold text-amber-900 dark:text-amber-200 block mb-1">
               Repairs Done / Work Performed Notes:
             </span>
-            <p className="text-slate-700 dark:text-slate-300 leading-relaxed italic">
+            <p className="text-muted leading-relaxed italic">
               "{receipt.repair_notes}"
             </p>
           </div>
         )}
 
         {/* Financial Summary & Totals */}
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2 text-xs font-mono mb-6">
+        <div className="p-4 rounded-panel bg-slate-50 dark:bg-slate-800/80 border border-edge space-y-2 text-xs font-mono mb-6">
           <div className="flex justify-between">
             <span className="text-slate-500 font-sans">Subtotal (Services + Parts + Labour):</span>
             <span>₹{(receipt.subtotal || (receipt.amount_paid / 1.18)).toFixed(2)}</span>
@@ -204,20 +200,20 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
               <span>-₹{Number(receipt.discount).toFixed(2)}</span>
             </div>
           )}
-          <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700 text-base font-bold text-slate-900 dark:text-white font-sans">
+          <div className="flex justify-between pt-2 border-t border-edge text-base font-bold text-content font-sans">
             <span>Grand Total Settled:</span>
             <span className="text-teal-700 dark:text-yellow-signal font-mono">
               ₹{Number(receipt.amount_paid || receipt.total_amount).toFixed(2)}
             </span>
           </div>
-          <div className="flex justify-between text-[11px] text-slate-400 pt-1 font-sans">
+          <div className="flex justify-between text-xs text-slate-400 pt-1 font-sans">
             <span>Payment Mode:</span>
-            <span className="font-bold text-slate-700 dark:text-slate-300">{receipt.payment_method || receipt.payment_mode || 'UPI'}</span>
+            <span className="font-bold text-muted">{receipt.payment_method || receipt.payment_mode || 'UPI'}</span>
           </div>
         </div>
 
         {/* Next Service Due Note */}
-        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-4 mb-6">
+        <div className="text-xs text-muted flex items-center justify-between border-t border-edge pt-4 mb-6">
           <span>Service Date: {receipt.service_date || receipt.appointment_date || 'Current Session'}</span>
           <span className="font-semibold text-teal-800 dark:text-yellow-signal">
             Next Service Due: {receipt.next_service_due || '~6 Months or 10,000 km'}
@@ -225,7 +221,7 @@ export function DetailedReceiptModal({ isOpen, onClose, receipt }) {
         </div>
 
         {/* Footer Actions (Hidden on Print) */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 print:hidden">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-edge print:hidden">
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button
               variant="outline"

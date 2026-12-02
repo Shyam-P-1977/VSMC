@@ -1,14 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import {
-  Wrench, Calendar, Clock, Plus, Edit2, Trash2,
-  CheckCircle2, AlertCircle, RefreshCw, Layers, Sliders
-} from 'lucide-react';
+import { Calendar, Clock, Plus, Edit2, RefreshCw, Layers, Sliders } from 'lucide-react';
 import { DashboardLayout } from '../../app/layouts/DashboardLayout';
-import {
-  Card, Button, Badge, Modal, Input, Textarea,
-  Tabs, Skeleton
-} from '../../shared/ui';
+import { Card, Button, Badge, Modal, Input, Textarea, Skeleton } from '../../shared/ui';
 import { catalogApi } from '../../api';
 
 export function AdminServices() {
@@ -183,7 +177,7 @@ export function AdminServices() {
     >
       <div className="space-y-6">
         {/* Navigation Tabs */}
-        <div className="flex border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex border-b border-edge">
           <button
             onClick={() => setActiveTab('catalog')}
             className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-colors ${
@@ -223,14 +217,14 @@ export function AdminServices() {
 
             {loadingServices ? (
               <div className="space-y-3">
-                {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-16 rounded-2xl" />)}
+                {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-16 rounded-panel" />)}
               </div>
             ) : (
-              <div className="bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+              <div className="bg-surface-raised rounded-panel border border-edge shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                      <tr className="border-b border-edge bg-neutral-50/50 dark:bg-neutral-800/40 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                         <th className="py-3.5 px-4">Service Name</th>
                         <th className="py-3.5 px-4">Description</th>
                         <th className="py-3.5 px-4">Base Price</th>
@@ -242,7 +236,7 @@ export function AdminServices() {
                     <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800 text-sm">
                       {services.map(svc => (
                         <tr key={svc.Service_ID} className="hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40 transition-colors">
-                          <td className="py-3.5 px-4 font-bold text-neutral-900 dark:text-white">
+                          <td className="py-3.5 px-4 font-bold text-content">
                             {svc.Name}
                           </td>
                           <td className="py-3.5 px-4 text-xs text-neutral-500 max-w-sm truncate">
@@ -251,7 +245,7 @@ export function AdminServices() {
                           <td className="py-3.5 px-4 font-mono font-bold text-teal-800 dark:text-teal-300">
                             ₹{svc.Base_Price?.toLocaleString('en-IN')}
                           </td>
-                          <td className="py-3.5 px-4 text-xs text-neutral-600 dark:text-neutral-400">
+                          <td className="py-3.5 px-4 text-xs text-muted">
                             {svc.Estimated_Hours} hrs
                           </td>
                           <td className="py-3.5 px-4">
@@ -293,7 +287,7 @@ export function AdminServices() {
         {/* TAB 2: DAILY SLOT CAPACITY */}
         {activeTab === 'slots' && (
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-panel bg-surface-raised border border-edge">
               <div className="flex items-center gap-3">
                 <Calendar className="w-5 h-5 text-teal-700 dark:text-teal-400" />
                 <div>
@@ -302,7 +296,7 @@ export function AdminServices() {
                     type="date"
                     value={selectedDate}
                     onChange={e => setSelectedDate(e.target.value)}
-                    className="mt-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-xl px-3 py-1.5 text-sm font-semibold text-neutral-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-700"
+                    className="mt-0.5 bg-surface-muted border border-edge rounded-xl px-3 py-1.5 text-sm font-semibold text-content focus:outline-none focus:ring-2 focus:ring-teal-700"
                   />
                 </div>
               </div>
@@ -314,12 +308,12 @@ export function AdminServices() {
 
             {loadingSlots ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} className="h-32 rounded-3xl" />)}
+                {[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} className="h-32 rounded-panel" />)}
               </div>
             ) : slots.length === 0 ? (
               <Card className="text-center py-12">
                 <Clock className="w-12 h-12 text-neutral-300 dark:text-neutral-700 mx-auto mb-3" />
-                <h3 className="text-lg font-bold text-neutral-800 dark:text-white">No Slots Generated</h3>
+                <h3 className="text-lg font-bold text-content">No Slots Generated</h3>
                 <p className="text-sm text-neutral-500 mt-1">Slots are automatically created when accessed for this date.</p>
               </Card>
             ) : (
@@ -333,7 +327,7 @@ export function AdminServices() {
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
                           <Clock className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                          <span className="font-bold text-neutral-900 dark:text-white text-sm">
+                          <span className="font-bold text-content text-sm">
                             {slot.Start_Time?.slice(0, 5)} - {slot.End_Time?.slice(0, 5)}
                           </span>
                         </div>
@@ -346,11 +340,11 @@ export function AdminServices() {
                       <div className="space-y-1.5">
                         <div className="flex justify-between text-xs text-neutral-500">
                           <span>Occupancy</span>
-                          <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                          <span className="font-semibold text-content">
                             {slot.Booked_Count} / {slot.Capacity} vehicles
                           </span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
+                        <div className="w-full h-2 rounded-full bg-surface-muted overflow-hidden">
                           <div
                             className={`h-full transition-all duration-300 ${
                               isFull ? 'bg-red-500' : percent > 50 ? 'bg-amber-500' : 'bg-teal-600'
@@ -360,7 +354,7 @@ export function AdminServices() {
                         </div>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-neutral-100 dark:border-neutral-800 flex justify-end">
+                      <div className="mt-4 pt-3 border-t border-edge flex justify-end">
                         <Button
                           size="sm"
                           variant="secondary"
@@ -428,12 +422,12 @@ export function AdminServices() {
                 onChange={e => setServiceForm({ ...serviceForm, Is_Active: e.target.checked })}
                 className="rounded text-teal-700 focus:ring-teal-700 w-4 h-4"
               />
-              <label htmlFor="service-active" className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 cursor-pointer">
+              <label htmlFor="service-active" className="text-sm font-semibold text-content cursor-pointer">
                 Available for Customer Online Booking
               </label>
             </div>
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="flex justify-end gap-3 pt-3 border-t border-edge">
               <Button type="button" variant="ghost" onClick={() => setServiceModalOpen(false)}>
                 Cancel
               </Button>
@@ -451,7 +445,7 @@ export function AdminServices() {
           title={`Adjust Slot Capacity (${selectedSlot?.Start_Time?.slice(0, 5)} - ${selectedSlot?.End_Time?.slice(0, 5)})`}
         >
           <form onSubmit={handleSlotCapacitySubmit} className="space-y-4">
-            <p className="text-sm text-neutral-600 dark:text-neutral-300">
+            <p className="text-sm text-muted">
               Set maximum simultaneous bookings permissible for this workshop time window on {selectedDate}.
             </p>
             <Input
@@ -465,7 +459,7 @@ export function AdminServices() {
               helperText={`Currently booked: ${selectedSlot?.Booked_Count || 0} vehicles. Capacity cannot be lower than existing bookings.`}
             />
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="flex justify-end gap-3 pt-3 border-t border-edge">
               <Button type="button" variant="ghost" onClick={() => setSlotModalOpen(false)}>
                 Cancel
               </Button>
