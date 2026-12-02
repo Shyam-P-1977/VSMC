@@ -21,10 +21,10 @@ __pycache__/
 
 # Environment variables
 .env
+.env*
 *.env
 backend/.env
 frontend/.env.local
-.env.*
 !.env.example
 .vercel/
 frontend/review/**/*.png
@@ -33,16 +33,20 @@ frontend/review/**/*.png
 *.db
 *.db-shm
 *.db-wal
+*.bak*
+*.backup*
 *.db.backup
 *.db.bak_*
 backend/*.db
 backend/*.db.*
 backend/*.db.bak_*
 
-# Uploaded user files & media
+# Uploaded user files & media & test screenshots
 backend/uploads/
 backend/instance/
 uploads/
+tests/screenshots/
+backend/tests/screenshots/
 
 # Build artifacts
 dist/
